@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Chapter 4: Agent frameworks landscape</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">:root{--bg:#fff;--fg:#1d2330;--muted:#5b6475;--line:#d9dee7;--accent:#c1121f;--soft:#f5f7fa;--code:#f1f3f7;--box:#fff;--boxline:#8a94a6;--hi:#fde8ea;--ok:#e3f4e6;--warn:#fff4d6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e6e9ef;--muted:#9aa4b5;--line:#2d3340;--accent:#ff6b76;--soft:#1b1f27;--code:#1f242d;--box:#1b1f27;--boxline:#6b7588;--hi:#3a1f24;--ok:#1f3324;--warn:#3a3220;}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;color:var(--fg);background:var(--bg);max-width:52rem;margin:2rem auto;padding:0 1.2rem;}
+h1{font-size:1.5rem;margin-top:2.6rem;padding-bottom:.3rem;border-bottom:2px solid var(--accent);}
+h1.title{font-size:2rem;border:none;margin-top:1rem}
+h2{font-size:1.2rem;margin-top:1.8rem}
+h3{font-size:1.05rem;margin-top:1.4rem}
+a{color:var(--accent)}
+nav#TOC{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:.4rem 1rem;margin:1rem 0 2rem}
+nav#TOC ul{list-style:none;padding-left:0;margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:var(--soft)}
+code{background:var(--code);padding:.1rem .3rem;border-radius:3px;font-size:.9em}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.85rem;line-height:1.45}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--accent);margin:1rem 0;padding:.2rem 1rem;background:var(--soft)}
+details{border:1px solid var(--line);border-radius:6px;padding:.4rem .9rem;margin:.6rem 0;background:var(--soft)}
+summary{cursor:pointer;font-weight:600}
+figure.diagram{margin:1.2rem 0}
+figure.diagram svg{width:100%;height:auto}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center}
+svg text{fill:var(--fg);font-family:system-ui,sans-serif;font-size:13px}
+svg .lane{stroke:var(--boxline);stroke-dasharray:4 4;fill:none}
+svg .head{fill:var(--box);stroke:var(--boxline);stroke-width:1.5}
+svg .msg{stroke:var(--fg);stroke-width:1.5;fill:none}
+svg .ret{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:6 3}
+svg .note{fill:var(--hi);stroke:var(--accent)}
+svg .okbox{fill:var(--ok);stroke:var(--boxline)}
+svg .small{font-size:11.5px;fill:var(--muted)}
+svg .arrowhead{fill:var(--fg)}
+.sources{font-size:.9rem}
+.opt{border:1px solid var(--line);border-left:4px solid var(--boxline);border-radius:6px;padding:.55rem .95rem;margin:.8rem 0;background:var(--soft)}
+.opt p{margin:.35rem 0}
+.pro,.con,.sig,.fix,.when{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:.05rem .45rem;border-radius:3px;margin-right:.4rem;color:#1d2330}
+.pro{background:#bfe5c6}.con{background:#f6c3c8}.sig{background:#d6e2f5}.fix{background:#bfe5c6}.when{background:#fbe3a6}
+.architect{border-left:4px solid var(--accent);background:var(--hi);padding:.5rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0}
+.architect p{margin:.3rem 0}
+svg .grp{fill:var(--soft);stroke:var(--boxline);stroke-dasharray:5 4}
+svg .fw{fill:var(--hi);stroke:var(--accent);stroke-width:1.5}
+svg .std{fill:var(--ok);stroke:var(--boxline)}
+svg .lbl{font-weight:600}
+.lab-part{border:1px solid var(--line);border-radius:6px;padding:.2rem 1rem;margin:1rem 0}
+.timebox{display:inline-block;font-size:.75rem;font-weight:700;background:var(--warn);padding:.05rem .45rem;border-radius:3px;margin-left:.3rem;color:#1d2330}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Chapter 4: Agent frameworks landscape</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#lesson-4.1-what-a-framework-actually-gives-you" id="toc-lesson-4.1-what-a-framework-actually-gives-you">Lesson 4.1: What a framework actually gives you</a></li>
+<li><a href="#lesson-4.2-the-map-december-2026" id="toc-lesson-4.2-the-map-december-2026">Lesson 4.2: The map, December 2026</a></li>
+<li><a href="#lesson-4.3-the-decision-dimensions" id="toc-lesson-4.3-the-decision-dimensions">Lesson 4.3: The decision dimensions</a></li>
+<li><a href="#lesson-4.4-build-adopt-low-code-or-managed" id="toc-lesson-4.4-build-adopt-low-code-or-managed">Lesson 4.4: Build, adopt, low-code or managed</a></li>
+<li><a href="#lesson-4.5-framework-neutrality-and-the-red-hat-position" id="toc-lesson-4.5-framework-neutrality-and-the-red-hat-position">Lesson 4.5: Framework neutrality, and the Red Hat position</a></li>
+<li><a href="#lesson-4.6-the-customer-conversation-kit" id="toc-lesson-4.6-the-customer-conversation-kit">Lesson 4.6: The customer conversation kit</a></li>
+<li><a href="#lab-4" id="toc-lab-4">Lab 4: the same agent in LangGraph, with durable approval</a></li>
+<li><a href="#go-further" id="toc-go-further">Go further: hands-on menu</a></li>
+<li><a href="#self-check" id="toc-self-check">Self-check</a></li>
+<li><a href="#reading-and-sources" id="toc-reading-and-sources">Reading and sources</a></li>
+<li><a href="#appendices" id="toc-appendices">Appendices: quick-reference tables</a></li>
+</ul>
+</nav>
+<p><strong>Time:</strong> about 60 minutes of reading, then <strong>one lab of 60 to 75 minutes, in one sitting</strong>. <strong>Cost:</strong> under $0.10 on a hosted model. <strong>Prerequisite:</strong> Chapter 3 and its <code>lab03/.env</code>.</p>
+<p>By the end you can explain what a framework adds to the loop you wrote by hand, place any framework a customer mentions on the map, run a framework decision with a customer using explicit criteria, and position a framework-neutral platform honestly against managed hyperscaler options.</p>
+<p><strong>What changed in this chapter’s format.</strong> One essential lab, sized for a single evening, instead of several. It targets the two things a framework really changes (durable state and human approval), because those are what customers ask about. Everything else hands-on is in <a href="#go-further">Go further</a>, a menu you pick from <strong>per customer need</strong>, not a to-do list.</p>
+<p><strong>How to read it.</strong> As in Chapter 3, each decision comes with its <strong>for</strong> and <strong>against</strong> where you meet it, followed by an <strong>Architect’s call</strong>. Lesson 4.6 is the pre-sales kit: discovery questions, a scoring matrix, profiles and objection handling. Read it again before a customer meeting.</p>
+<p><strong>Shelf life.</strong> Versions in this chapter were checked in early December 2026. Frameworks release monthly; the <em>criteria</em> in 4.3 to 4.6 last much longer than the version numbers. Check the current release before you quote one to a customer.</p>
+<h1 id="lesson-4.1-what-a-framework-actually-gives-you">Lesson 4.1: What a framework actually gives you</h1>
+<h2 id="your-lab-3-loop-already-is-a-framework-a-small-one">Your Lab 3 loop already is a framework, a small one</h2>
+<p><code>run_agent()</code> in Lab 3 is about 55 lines: call the model, execute tool calls, append results, check four guards, repeat. Every agent framework has that loop at its centre. So the question for a customer is never “can we build agents without a framework?” (yes, you did) but <strong>“which of the things around the loop do we want to own?”</strong></p>
+<p>What a framework typically adds around the loop:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Capability</th>
+<th>What it means</th>
+<th>Why customers care</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>State and checkpoints</strong></td>
+<td>The conversation, counters and pending actions are saved after every step</td>
+<td>Survive a crash, a deploy or a restart without losing the run</td>
+</tr>
+<tr class="even">
+<td><strong>Human in the loop</strong></td>
+<td>The run pauses on a risky action and resumes when someone answers, minutes or days later</td>
+<td>Compliance, approvals, the EU AI Act’s human-oversight expectations</td>
+</tr>
+<tr class="odd">
+<td><strong>Durable execution</strong></td>
+<td>Long-running work with retries and replay (built in, or via Temporal, DBOS and similar)</td>
+<td>Back-office processes that wait for documents or people</td>
+</tr>
+<tr class="even">
+<td><strong>Orchestration</strong></td>
+<td>Graphs, sub-agents, handoffs, parallel branches</td>
+<td>Multi-step and multi-agent designs (Chapter 6)</td>
+</tr>
+<tr class="odd">
+<td><strong>Integrations</strong></td>
+<td>Model providers, MCP client, A2A, vector stores</td>
+<td>Less glue code</td>
+</tr>
+<tr class="even">
+<td><strong>Streaming and observability hooks</strong></td>
+<td>Token and event streams; tracing, often OpenTelemetry</td>
+<td>UX and operations (Chapter 11)</td>
+</tr>
+<tr class="odd">
+<td><strong>A runtime</strong></td>
+<td>A server or managed service that hosts agents</td>
+<td>Deployment, scaling, multi-tenancy</td>
+</tr>
+</tbody>
+</table>
+<p>And what <strong>no framework</strong> gives you: a better model, good tool design (Chapter 3), an evaluation set, a security model, or an identity story. Those decide whether the agent works and is safe. The framework decides mainly how much plumbing you write and own.</p>
+<h2 id="where-the-framework-sits">Where the framework sits</h2>
+<figure class="diagram">
+<svg viewBox="0 0 760 360" role="img" aria-label="Layer diagram. The agent framework sits in the middle. It talks to models through an OpenAI-compatible API or AI gateway, to tools through MCP, to other agents through A2A, and emits OpenTelemetry. The platform underneath provides identity, policy, runtime and observability.">
+<defs><marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="arrowhead"></path></marker></defs> <rect class="head" x="20" y="20" width="150" height="60" rx="6"></rect><text x="95" y="46" text-anchor="middle" class="lbl">App / UI / channel</text><text x="95" y="64" text-anchor="middle" class="small">chat, API, event, batch</text> <rect class="fw" x="250" y="20" width="260" height="140" rx="8"></rect><text x="380" y="44" text-anchor="middle" class="lbl">Agent framework</text> <text x="268" y="70">loop, state, checkpoints</text><text x="268" y="90">human approval (interrupts)</text><text x="268" y="110">orchestration, sub-agents</text><text x="268" y="130">integrations, streaming</text><text x="268" y="150" class="small">the part you can replace</text> <line class="msg" x1="170" y1="50" x2="248" y2="50" marker-end="url(#b)"></line> <rect class="std" x="580" y="20" width="160" height="56" rx="6"></rect><text x="660" y="44" text-anchor="middle" class="lbl">Tools</text><text x="660" y="62" text-anchor="middle" class="small">MCP servers, APIs</text> <rect class="std" x="580" y="104" width="160" height="56" rx="6"></rect><text x="660" y="128" text-anchor="middle" class="lbl">Other agents</text><text x="660" y="146" text-anchor="middle" class="small">any framework</text> <line class="msg" x1="510" y1="48" x2="578" y2="48" marker-end="url(#b)"></line><text x="522" y="40" class="small">MCP</text> <line class="msg" x1="510" y1="132" x2="578" y2="132" marker-end="url(#b)"></line><text x="522" y="124" class="small">A2A</text> <rect class="std" x="250" y="200" width="260" height="50" rx="6"></rect><text x="380" y="222" text-anchor="middle" class="lbl">Models</text><text x="380" y="240" text-anchor="middle" class="small">vLLM / hosted APIs, behind an AI gateway</text> <line class="msg" x1="380" y1="160" x2="380" y2="198" marker-end="url(#b)"></line><text x="390" y="184" class="small">OpenAI-compatible / Responses API</text> <rect class="grp" x="20" y="275" width="720" height="70" rx="8"></rect><text x="380" y="298" text-anchor="middle" class="lbl">Platform (OpenShift, Kubernetes, or a managed agent service)</text> <text x="380" y="320" text-anchor="middle">identity and token exchange · policy and gateways · sandboxes · runtime and scaling · OpenTelemetry traces</text>
+</svg>
+<figcaption>
+The standards (OpenAI-compatible API, MCP, A2A, OpenTelemetry) are the seams. Keep them clean and the framework becomes a replaceable component.
+</figcaption>
+</figure>
+<p>This picture is the core of the framework-neutral argument (Lesson 4.5). If tools sit behind MCP, other agents behind A2A, models behind an OpenAI-compatible endpoint and telemetry goes out as OpenTelemetry, then rewriting an agent in another framework is weeks of work, not a re-platforming.</p>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Treat the framework as the <em>least strategic</em> layer and the most replaceable. Spend the customer’s architecture time on the seams: model access, tool exposure (MCP), identity, and evaluation. A customer who standardises the seams can let teams choose frameworks; one who standardises only the framework still has every hard problem left.</p>
+</div>
+<h1 id="lesson-4.2-the-map-december-2026">Lesson 4.2: The map, December 2026</h1>
+<p>Group frameworks by <strong>style</strong>, not by popularity. The style tells you how the customer’s code will look and where control sits. Five families cover nearly everything you will hear.</p>
+<div class="opt">
+<p><strong>1. Graph and workflow orchestrators.</strong> You define nodes and edges (or events); the model decides inside nodes, your graph decides between them. <strong>LangGraph</strong> (1.x, long-term-support line, 1.2.x current), <strong>Microsoft Agent Framework</strong> workflows (1.0 GA in April 2026; successor to Semantic Kernel and AutoGen, which are now in maintenance), <strong>LlamaIndex Workflows</strong> (event-driven), <strong>CrewAI Flows</strong>.</p>
+<p><span class="pro">For</span> Explicit control flow, first-class checkpoints and interrupts, the easiest family to audit and to explain to a risk officer.</p>
+<p><span class="con">Against</span> More code and concepts for a simple agent (Lab 4 shows this). Graph thinking is a learning curve for teams used to plain code.</p>
+<p><span class="when">Choose when</span> Regulated processes, approvals, long-running or multi-step work where <em>you</em> must own the path.</p>
+</div>
+<div class="opt">
+<p><strong>2. Role and team based.</strong> You describe agents as roles with goals and let them collaborate. <strong>CrewAI Crews</strong> (open-source core; commercial AMP platform for deployment and governance), Microsoft Agent Framework’s group-chat patterns (from AutoGen).</p>
+<p><span class="pro">For</span> Fastest to a convincing multi-agent demo; business people understand “a researcher and a writer”. Large community and training material.</p>
+<p><span class="con">Against</span> Autonomy makes behaviour and token cost harder to predict; debugging “why did the crew do that” is harder. CrewAI itself now positions Flows as the production backbone with Crews inside, which tells you something.</p>
+<p><span class="when">Choose when</span> Exploratory and content-style work, or as units <em>inside</em> a controlled flow.</p>
+</div>
+<div class="opt">
+<p><strong>3. Code-first agent SDKs.</strong> A thin agent abstraction (instructions, tools, handoffs, guardrails) and plain code around it. <strong>OpenAI Agents SDK</strong>, <strong>Pydantic AI</strong> (type-safe; durable execution through Temporal, DBOS, Prefect, Restate and others), <strong>Google ADK</strong> (Python, TypeScript, Go, Java and Kotlin, with native A2A), <strong>AWS Strands Agents</strong> (model-driven, MCP and A2A), <strong>smolagents</strong> (code-as-action, Chapter 3).</p>
+<p><span class="pro">For</span> Small surface, quick to learn, close to the raw loop, so easy to debug. Most are model-agnostic.</p>
+<p><span class="con">Against</span> You assemble durability, approval and multi-agent patterns yourself or through add-ons. Each one leans towards its sponsor’s models and cloud, even when it supports others.</p>
+<p><span class="when">Choose when</span> Strong engineering teams, simple to medium flows, or when a customer wants minimal dependencies.</p>
+</div>
+<div class="opt">
+<p><strong>4. Agent harnesses.</strong> A complete agent with a filesystem, shell, context management and sub-agents, which you program and embed. <strong>Claude Agent SDK</strong> (the Claude Code loop as a library), <strong>OpenAI Agents SDK sandbox agents</strong> (added April 2026), LangChain <strong>Deep Agents</strong>. New as a category in 2025 to 2026.</p>
+<p><span class="pro">For</span> Very capable out of the box for open-ended work on files, code and documents; you write instructions and tools, not a loop.</p>
+<p><span class="con">Against</span> Gives the model real capabilities on a real computer, so it needs container sandboxes and egress control. Tends to be tied to one model family. Hard to make deterministic.</p>
+<p><span class="when">Choose when</span> Coding, research and document-heavy agents where autonomy is the point and a sandbox is available (Chapter 14).</p>
+</div>
+<div class="opt">
+<p><strong>5. JVM frameworks.</strong> <strong>Quarkus LangChain4j</strong> and <strong>LangChain4j</strong> (agentic module, MCP client and server), <strong>Spring AI 2.0</strong> (GA in June 2026, Spring Boot 4; the Spring team maintains the official MCP Java SDK), Google ADK for Java.</p>
+<p><span class="pro">For</span> Agents live inside the customer’s existing Java services, with their security, transactions, observability and CI. No Python team needed for tool-calling agents.</p>
+<p><span class="con">Against</span> Smaller agent-specific ecosystem than Python; the newest patterns usually arrive in Python first.</p>
+<p><span class="when">Choose when</span> Java shops, which is a large share of Red Hat’s installed base. Lead with this in a Java account.</p>
+</div>
+<p>Two more categories you will meet in the same conversation, though they are not frameworks in the same sense:</p>
+<ul>
+<li><strong>Kubernetes-native agent platforms</strong>: <strong>kagent</strong> (agents as Kubernetes custom resources), <strong>Kagenti</strong> (framework-neutral: runs LangGraph, CrewAI, AG2 or any A2A agent, and adds identity, an MCP gateway and governance), and <strong>OGX, formerly Llama Stack</strong>, a server-side agentic API (Responses API, RAG, MCP) that any client SDK can call. These run agents; they do not replace the framework inside them. Chapter 14 goes deep.</li>
+<li><strong>Low-code builders</strong>: <strong>n8n</strong> (fair-code Sustainable Use License, enterprise features paid), <strong>Langflow</strong> (MIT), <strong>Dify</strong>. <strong>Flowise</strong> reached end of life on 31 August 2026, about a year after its acquisition by Workday, which is the best recent example of framework mortality risk (Lesson 4.4).</li>
+</ul>
+<p>The full comparison, with languages, licence, state, human-in-the-loop, MCP and A2A support for each, is in <a href="#app-a">Appendix A</a>.</p>
+<div class="architect">
+<p><strong>Architect’s call.</strong> In a first meeting, don’t recommend a framework; <em>classify</em> what the customer has or is considering into one of the five families, then ask the questions in 4.6. Most framework debates go away once you separate “how much control do we need over the path” from “which library”.</p>
+</div>
+<h1 id="lesson-4.3-the-decision-dimensions">Lesson 4.3: The decision dimensions</h1>
+<p>Seven dimensions separate frameworks in practice. For each, know what to ask and how the families differ.</p>
+<div class="opt">
+<p><strong>Who owns the control flow.</strong> In graph frameworks, your code decides the path between steps and the model decides within a step. In role-based and harness frameworks, the model decides most of the path.</p>
+<p><span class="pro">For</span> Code-owned paths are predictable, testable and auditable.</p>
+<p><span class="con">Against</span> Model-owned paths handle open-ended tasks that you could not draw in advance.</p>
+<p><span class="when">Choose when</span> The process is known and regulated: own the path. Exploratory work: let the model own more, within guards.</p>
+</div>
+<div class="opt">
+<p><strong>State and durability.</strong> Can a run survive a restart, and can it wait for days? Options are an in-framework checkpointer (LangGraph, Microsoft Agent Framework), an external durable-execution engine (Temporal, DBOS, Restate; Pydantic AI and the OpenAI Agents SDK integrate with these), or a platform/session service (managed agent services, ADK session services).</p>
+<p><span class="pro">For</span> An in-framework checkpointer is simple to adopt and gives you resume and history for free (Lab 4, Part B).</p>
+<p><span class="con">Against</span> It is only as durable as its store (SQLite in the lab, Postgres or Redis in production), and it ties saved state to the framework’s format. A dedicated engine is more robust, and also one more system to run.</p>
+<p><span class="when">Choose when</span> Anything long-running or business-critical: ask “what happens to a run in flight when we redeploy?” before choosing.</p>
+</div>
+<div class="opt">
+<p><strong>Human in the loop.</strong> Approve, edit or reject a proposed action, ideally asynchronously. LangGraph’s <code>interrupt()</code> and LangChain’s human-in-the-loop middleware (approve, edit, reject, respond, also conditional on arguments), Microsoft Agent Framework’s request/response in workflows, ADK’s confirmation flows, and tool-approval hooks in the OpenAI and Claude SDKs.</p>
+<p><span class="pro">For</span> A pause point that is saved state, not a blocking <code>input()</code>, can wait for an approver in another system (ticket, chat, mail).</p>
+<p><span class="con">Against</span> Approval is only as good as what the reviewer sees. “Approve sending email?” without the full arguments is theatre. Approval fatigue makes people click yes.</p>
+<p><span class="when">Choose when</span> Every irreversible or external side effect (Chapter 3’s structural control against prompt injection). Gate in the harness, never only in the prompt.</p>
+</div>
+<div class="opt">
+<p><strong>Debuggability and observability.</strong> Can you see each step, replay it and trace it in the customer’s tools? Look for OpenTelemetry output following the GenAI semantic conventions, not only a vendor SaaS tracer.</p>
+<p><span class="pro">For</span> Frameworks with native OpenTelemetry (ADK, Microsoft Agent Framework, Strands, Quarkus) plug into existing observability stacks.</p>
+<p><span class="con">Against</span> Several popular frameworks are easiest to trace with their sponsor’s commercial tool (LangSmith for LangGraph, AMP for CrewAI). Fine for a pilot; check the data-residency story before production.</p>
+<p><span class="when">Choose when</span> Ask early: “where must traces live?” On-premises answers rule out some defaults.</p>
+</div>
+<div class="opt">
+<p><strong>Model portability.</strong> Can the customer switch between hosted APIs and self-hosted models served by vLLM without code changes?</p>
+<p><span class="pro">For</span> Frameworks that speak the OpenAI-compatible API (most of them) work with vLLM, OGX, LiteLLM and AI gateways, so the model becomes configuration.</p>
+<p><span class="con">Against</span> Harness SDKs and sponsor SDKs get their best features only with their own models (server-side tools, caching, sandboxes). Portability “on paper” can hide a quality drop with other models.</p>
+<p><span class="when">Choose when</span> Sovereignty, air-gapped or cost-driven self-hosting: test the <em>actual</em> target model in the framework during the PoC.</p>
+</div>
+<div class="opt">
+<p><strong>Language and team fit.</strong> Python, TypeScript, Java, .NET, Go.</p>
+<p><span class="pro">For</span> The framework in the language the team already ships in gets maintained after the PoC team leaves.</p>
+<p><span class="con">Against</span> Python has the newest patterns first; other languages lag by months.</p>
+<p><span class="when">Choose when</span> Almost always the tie-breaker. A Java bank should not get a Python agent stack because a demo looked nice.</p>
+</div>
+<div class="opt">
+<p><strong>Licence, sponsor and survival.</strong> Who funds it, what is open, what is commercial, and what happens if the sponsor changes direction.</p>
+<p><span class="pro">For</span> Permissive licences (MIT, Apache 2.0) and foundation-hosted standards let the customer fork or migrate.</p>
+<p><span class="con">Against</span> “Open core” can put governance features (SSO, RBAC, audit) behind a commercial licence, as with n8n and Flowise. Sponsors pivot: AutoGen and Semantic Kernel went into maintenance in favour of Microsoft Agent Framework; Flowise reached end of life; Llama Stack was renamed OGX with breaking changes.</p>
+<p><span class="when">Choose when</span> Always check: licence of the <em>features they need</em>, release cadence, and a migration story. Design so that losing the framework costs weeks, not the project.</p>
+</div>
+<h1 id="lesson-4.4-build-adopt-low-code-or-managed">Lesson 4.4: Build, adopt, low-code or managed</h1>
+<p>Four options. Customers often mix them; your job is to make the trade-off explicit.</p>
+<div class="opt">
+<p><strong>Build (your own loop).</strong> What you did in Labs 2 and 3.</p>
+<p><span class="pro">For</span> Full control, no dependency churn, minimal attack surface, easy to reason about. Fine for a single agent with a few tools.</p>
+<p><span class="con">Against</span> You own persistence, approval, retries, streaming and multi-agent plumbing. Lab 4, Part B shows how much of that a framework gives you in about 30 lines.</p>
+<p><span class="when">Choose when</span> Narrow, stable use cases; strong platform team; or a framework would bring more dependencies than value.</p>
+</div>
+<div class="opt">
+<p><strong>Adopt an open-source framework.</strong> The common enterprise default.</p>
+<p><span class="pro">For</span> Proven patterns for state, approval and orchestration; community and hiring pool; works on any infrastructure.</p>
+<p><span class="con">Against</span> Fast release cadence and API churn; abstractions that hide the prompt; sponsor influence (see 4.3).</p>
+<p><span class="when">Choose when</span> Most production agents. Pin versions, wrap the framework behind your own thin interfaces, and keep tools in MCP servers.</p>
+</div>
+<div class="opt">
+<p><strong>Low-code builders.</strong> n8n, Langflow, Dify, and vendor studios (CrewAI Studio, Gen AI Studio in OpenShift AI, Copilot Studio).</p>
+<p><span class="pro">For</span> Business teams build and change automations themselves; fast prototyping; hundreds of ready connectors in n8n.</p>
+<p><span class="con">Against</span> A low-code ceiling: complex logic, testing, versioning and debugging nested flows get hard. Governance features are often paid. Platform risk is real (Flowise).</p>
+<p><span class="when">Choose when</span> Integration-heavy automations with simple agent steps, prototypes, and citizen developers, inside guard rails the platform team sets (which models, which MCP servers, which data).</p>
+</div>
+<div class="opt">
+<p><strong>Managed agent services.</strong> Microsoft Foundry Agent Service, Google Vertex AI Agent Engine, Amazon Bedrock AgentCore, and model vendors’ hosted agents.</p>
+<p><span class="pro">For</span> Fastest path to a running, scaled agent with sessions, memory, identity and tracing provided. Strong if the customer is already all-in on that cloud.</p>
+<p><span class="con">Against</span> Runs where the provider runs, so data residency, sovereignty and air-gap needs may rule it out. Lock-in moves from the framework to the runtime, which is harder to leave. Costs scale with usage.</p>
+<p><span class="when">Choose when</span> Single-cloud customers without residency constraints and with a short time-to-value target. Be honest: in that situation it is often the right answer.</p>
+</div>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Default to <em>adopt</em>, in the customer’s language, on a platform that does not care which framework is inside. Use <em>build</em> for narrow agents, <em>low-code</em> at the edges with governance, and <em>managed</em> when the customer’s cloud strategy and data constraints point there anyway. The reason to prefer an open platform is not that frameworks are bad; it is that an enterprise will end up with several of them.</p>
+</div>
+<h1 id="lesson-4.5-framework-neutrality-and-the-red-hat-position">Lesson 4.5: Framework neutrality, and the Red Hat position</h1>
+<h2 id="why-enterprises-end-up-with-many-frameworks">Why enterprises end up with many frameworks</h2>
+<p>Agents arrive from many directions: a data-science team’s LangGraph PoC, a Java team’s Quarkus service, an ISV product built on CrewAI, a business unit’s n8n flows, a coding agent built on a harness SDK. Mergers and vendors add more. A policy of “one framework for everyone” rarely survives contact with this. What <em>can</em> be standardised is everything around the framework: model access, tool access, identity, policy, observability and runtime.</p>
+<h2 id="designing-for-replaceability">Designing for replaceability</h2>
+<ol type="1">
+<li><strong>Models behind an OpenAI-compatible endpoint or AI gateway.</strong> The framework never holds provider keys; the gateway does (Chapter 9).</li>
+<li><strong>Tools as MCP servers</strong>, owned by the teams that own the systems, reachable through a gateway with per-user policy. The same tool then serves LangGraph, Quarkus and a harness agent.</li>
+<li><strong>Agents that other agents call exposed through A2A</strong>, with an Agent Card, so multi-agent setups don’t depend on one framework (Chapter 6).</li>
+<li><strong>OpenTelemetry out of every agent</strong>, using the GenAI semantic conventions, into the customer’s existing backend.</li>
+<li><strong>A thin internal interface</strong> around the framework in each service, so a migration touches one module.</li>
+<li><strong>An evaluation set that is framework-independent</strong> (Chapter 11). It is the only thing that tells you a rewrite did not make things worse. Lab 4, Part A is a tiny version of exactly this.</li>
+</ol>
+<h2 id="the-red-hat-position-in-one-paragraph-you-can-say-out-loud">The Red Hat position, in one paragraph you can say out loud</h2>
+<p>Red Hat AI does not ask a customer to pick Red Hat’s framework. OpenShift AI runs agents built with LangGraph, CrewAI, LlamaIndex, Pydantic AI, Quarkus LangChain4j and others as ordinary workloads. Around them it adds the parts that should be shared: model serving with vLLM and llm-d, OGX (formerly Llama Stack) as an OpenAI-compatible agentic API layer, an MCP gateway, catalog and registry, agent identity and sandboxing, guardrails and evaluation. All of it is open source, on any infrastructure including on-premises and disconnected. Upstream, the Kagenti project (a framework-neutral agent control plane: deployment, identity, MCP gateway) shows where this is heading.</p>
+<p><strong>Be precise about maturity.</strong> Per Red Hat’s Q3 2026 <em>What’s new, what’s next</em> roadmap deck, in OpenShift AI 3.5 (August 2026) the OGX Responses and RAG APIs are GA, the MCP Gateway is Tech Preview with GA targeted for 3.6, and the OpenShell agent sandbox and the Agent Catalog are Developer Preview. A2A support in the AI Gateway is planned for 3.6. Roadmaps move: check the current release notes and support status before you commit any of these in a proposal. Also note that the Llama Stack to OGX rename in 3.5 is a breaking change for anything built on the Llama Stack Operator.</p>
+<div class="opt">
+<p><strong>Framework-neutral platform (OpenShift AI and open standards).</strong></p>
+<p><span class="pro">For</span> Runs every framework the customer already has; same platform on-premises, in any cloud and air-gapped; shared identity, policy and observability; no lock-in to one model vendor or one cloud’s runtime.</p>
+<p><span class="con">Against</span> More assembly than a managed agent service; several agent-specific components are still Tech or Developer Preview; the customer needs platform skills (or a partner) to run it.</p>
+<p><span class="when">Choose when</span> Hybrid or sovereign requirements, several teams and frameworks, an existing OpenShift footprint, or a strategy that keeps model and cloud choice open.</p>
+</div>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Position the platform as the place where the <em>non-negotiables</em> live (identity, policy, data residency, observability, model choice), and let teams pick frameworks inside it. Concede openly where a managed service is faster to start; win on control, portability and the fact that the customer will have more than one framework.</p>
+</div>
+<h1 id="lesson-4.6-the-customer-conversation-kit">Lesson 4.6: The customer conversation kit</h1>
+<h2 id="discovery-questions">Discovery questions</h2>
+<p>Ask these before anyone says a framework’s name. The right column is what the answer tells you.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ask</th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What languages do your teams ship production services in?</td>
+<td>Language family; usually the tie-breaker</td>
+</tr>
+<tr class="even">
+<td>Is the process known and regulated, or open-ended?</td>
+<td>Graph (owned path) vs role-based or harness (model-owned)</td>
+</tr>
+<tr class="odd">
+<td>Does any step change something outside the agent (money, records, messages)?</td>
+<td>Human approval, gating in the harness, audit</td>
+</tr>
+<tr class="even">
+<td>Can a run take longer than a request: wait for a person, a document, a batch?</td>
+<td>Durable state: checkpointer or durable-execution engine</td>
+</tr>
+<tr class="odd">
+<td>Where must data, models and traces live? Any disconnected sites?</td>
+<td>Managed service ruled in or out; self-hosted models; on-prem tracing</td>
+</tr>
+<tr class="even">
+<td>What exists already: PoCs, frameworks, low-code tools, an API gateway, Keycloak?</td>
+<td>Reuse; neutrality requirement; integration points</td>
+</tr>
+<tr class="odd">
+<td>Who builds and who maintains after go-live?</td>
+<td>Low-code vs code; framework complexity the team can carry</td>
+</tr>
+<tr class="even">
+<td>Which models are you allowed or planning to use?</td>
+<td>Model portability; harness SDKs in or out</td>
+</tr>
+<tr class="odd">
+<td>How will you know it works? Is there a test set?</td>
+<td>Evaluation-first PoC (Chapter 11); if “no”, start there</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-scoring-matrix-you-can-run-in-a-workshop">A scoring matrix you can run in a workshop</h2>
+<p>Weight each criterion 1 to 3 with the customer (their priorities, not yours), score each candidate 1 to 5, multiply and sum. The value is less the total than the argument it forces: which criteria are really weight 3?</p>
+<table>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th>Weight (1-3)</th>
+<th>Candidate A</th>
+<th>Candidate B</th>
+<th>Candidate C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fits team language and skills</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Control over the path, auditability</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Durable state and resume</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Human approval (async, edit/reject)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Works with the target self-hosted model</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>MCP client support (current spec)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A2A support</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>OpenTelemetry to our backend</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Licence of the features we need</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Sponsor stability, release cadence, migration story</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="typical-profiles-and-a-first-recommendation">Typical profiles and a first recommendation</h2>
+<p>These are starting points for discussion, not answers. Validate each with a PoC on the customer’s own tasks.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Customer profile</th>
+<th>Starting recommendation</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Java shop on OpenShift, regulated</td>
+<td>Quarkus LangChain4j (or Spring AI 2.0 if Spring Boot), tools as MCP servers, approvals in the service</td>
+<td>Newest agent patterns arrive later than in Python</td>
+</tr>
+<tr class="even">
+<td>Python data-science team, process with approvals and waiting</td>
+<td>LangGraph, or Pydantic AI with a durable-execution engine</td>
+<td>Tracing defaults to a SaaS tool; plan OpenTelemetry</td>
+</tr>
+<tr class="odd">
+<td>Microsoft-centric (.NET, Azure, Entra)</td>
+<td>Microsoft Agent Framework; on OpenShift or Azure Red Hat OpenShift if hybrid matters</td>
+<td>Migration if still on Semantic Kernel or AutoGen</td>
+</tr>
+<tr class="even">
+<td>Business units want to build automations</td>
+<td>n8n or Langflow inside governed boundaries (approved models and MCP servers)</td>
+<td>Low-code ceiling, paid governance features</td>
+</tr>
+<tr class="odd">
+<td>Open-ended research, coding or document agents</td>
+<td>A harness SDK in a sandbox</td>
+<td>Model lock-in; sandbox and egress are mandatory</td>
+</tr>
+<tr class="even">
+<td>Multi-language estate, multi-agent ambitions</td>
+<td>Google ADK or any framework that speaks A2A; platform provides discovery and identity</td>
+<td>A2A maturity varies by framework; test interoperability</td>
+</tr>
+<tr class="odd">
+<td>Single cloud, no residency limits, wants speed</td>
+<td>That cloud’s managed agent service is a legitimate answer</td>
+<td>Runtime lock-in; check exit costs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="objections-you-will-hear">Objections you will hear</h2>
+<ul>
+<li><strong>“Which framework should we standardise on?”</strong> Standardise the seams (models, MCP, A2A, identity, telemetry) and allow two or three frameworks by language. One mandatory framework does not survive the first acquisition.</li>
+<li><strong>“LangChain is bloated / too abstract.”</strong> Fair for its early versions. LangGraph is a lower-level orchestration library and can be used without LangChain’s chains. Or pick a code-first SDK; the platform does not care.</li>
+<li><strong>“Why not just use Bedrock AgentCore / Foundry / Vertex?”</strong> If you are single-cloud with no residency limits, it may be right. Ask what happens with on-premises data, a second cloud, or an air-gapped site, and what leaving costs.</li>
+<li><strong>“Will this framework exist in two years?”</strong> Maybe not: AutoGen went into maintenance and Flowise reached end of life in the last 14 months. That is why tools, models and agents sit behind standards and the framework is wrapped.</li>
+<li><strong>“Can we run our CrewAI PoC on OpenShift?”</strong> Yes, it is a container. Then add what the PoC lacks: model gateway, MCP gateway, identity, tracing and an evaluation set.</li>
+<li><strong>“Frameworks make the agent smarter, right?”</strong> No. The model, the tools and the context do. The framework makes it <em>operable</em>.</li>
+</ul>
+<h2 id="red-flags-in-a-framework-decision">Red flags in a framework decision</h2>
+<ul>
+<li>Chosen from a demo, with no evaluation tasks from the customer’s own process.</li>
+<li>Approval implemented as a sentence in the system prompt.</li>
+<li>Tools written as framework-specific functions that another team will need again.</li>
+<li>No answer to “what happens to in-flight runs during a deploy?”</li>
+<li>Governance features assumed but actually in a paid tier.</li>
+</ul>
+<h1 id="lab-4">Lab 4: the same agent in LangGraph, with durable approval</h1>
+<p><strong>One sitting, 60 to 75 minutes. Cost: a few cents.</strong> You re-run your Lab 3 agent as a LangGraph graph and measure it against your Lab 3 numbers, then use the one feature that justifies a framework for many customers: pausing for human approval, surviving a process exit, and resuming. You finish with a one-page recommendation for a fictional customer, with a model answer to check yourself against.</p>
+<p><strong>Why LangGraph and only LangGraph.</strong> It is the most common graph framework in customer conversations and the most explicit about state, so you see the mechanics. Other frameworks are in <a href="#go-further">Go further</a>, to pick when a customer needs them.</p>
+<figure class="diagram">
+<svg viewBox="0 0 760 285" role="img" aria-label="Lab 4 graph: START to model. From model, conditional edges go to tools, to approve when send_email is proposed, to a stop node on budget or timeout, or to END on a final answer. approve goes to tools, which go back to model or to the step-limit stop. approve calls interrupt and the checkpointer saves state after every node.">
+<defs><marker id="c" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="arrowhead"></path></marker></defs> <rect class="head" x="20" y="100" width="80" height="40" rx="20"></rect><text x="60" y="125" text-anchor="middle">START</text> <rect class="head" x="150" y="100" width="110" height="40" rx="6"></rect><text x="205" y="125" text-anchor="middle" class="lbl">model</text> <rect class="note" x="330" y="20" width="130" height="44" rx="6"></rect><text x="395" y="40" text-anchor="middle" class="lbl">approve</text><text x="395" y="56" text-anchor="middle" class="small">interrupt()</text> <rect class="head" x="520" y="100" width="110" height="40" rx="6"></rect><text x="575" y="125" text-anchor="middle" class="lbl">tools</text> <rect class="head" x="330" y="180" width="130" height="40" rx="20"></rect><text x="395" y="205" text-anchor="middle">END / stop</text> <line class="msg" x1="100" y1="120" x2="148" y2="120" marker-end="url(#c)"></line> <line class="msg" x1="260" y1="112" x2="518" y2="112" marker-end="url(#c)"></line><text x="330" y="105" class="small">tool calls, all read-only</text> <line class="msg" x1="250" y1="100" x2="330" y2="56" marker-end="url(#c)"></line><text x="200" y="74" class="small">send_email proposed</text> <line class="msg" x1="460" y1="50" x2="560" y2="98" marker-end="url(#c)"></line><text x="500" y="66" class="small">approved / rejected</text> <path class="ret" d="M575,140 C575,165 240,165 215,142" marker-end="url(#c)"></path><text x="400" y="150" class="small">results back</text> <line class="msg" x1="230" y1="140" x2="330" y2="196" marker-end="url(#c)"></line><text x="190" y="190" class="small">final, budget, timeout</text> <line class="msg" x1="600" y1="140" x2="462" y2="206" marker-end="url(#c)"></line><text x="545" y="190" class="small">step limit</text> <rect class="okbox" x="450" y="232" width="300" height="44" rx="6"></rect><text x="462" y="250" class="small">Checkpointer saves state after every node</text><text x="462" y="266" class="small">(SQLite here, Postgres in production)</text>
+</svg>
+<figcaption>
+Your Lab 3 loop, drawn as a graph. The guards became edges; approval became a node that can wait indefinitely.
+</figcaption>
+</figure>
+<h2 id="setup-5-min">Setup <span class="timebox">5 min</span></h2>
+<p>Unzip the package over your repo root (see the delivery note), then:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> chapter-04/lab04</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../../chapter-03/lab03/.env .env        <span class="co"># same model, same prices, same guards</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> unittest test_graph       <span class="co"># 7 offline tests, no model calls, about 10 s</span></span></code></pre></div>
+<p>What is in the folder: <code>graph_agent.py</code> (new, about 320 lines including the command line), <code>compare.py</code> (new, prints two result files side by side), <code>test_graph.py</code> (new), and unchanged copies of Lab 3’s <code>agent.py</code>, <code>tools.py</code>, <code>fixtures.py</code>, <code>tasks.json</code> and <code>sandbox/</code>. <code>graph_agent.py</code> imports Lab 3’s <code>execute()</code>, <code>grade()</code> and <code>summarise()</code>, so the tools, the grading and the guards are identical and any difference comes from the orchestration.</p>
+<section id="part-a-same-tasks-new-orchestration-25-min" class="lab-part">
+<h2>Part A: same tasks, new orchestration <span class="timebox">25 min</span></h2>
+<p><strong>1. Read before you run (10 min).</strong> Open <code>graph_agent.py</code> next to <code>agent.py</code> from Lab 3. Look at four places only:</p>
+<ul>
+<li><code>class State</code>: what the framework persists. Note the <em>reducers</em> (<code>add_messages</code>, <code>operator.add</code>): each node returns a change, and the framework merges it. Your hand loop kept these in local variables, which vanish if the process dies.</li>
+<li><code>call_model</code> and <code>run_tools</code>: the same REASON and ACT steps as <code>run_agent()</code>, split into nodes.</li>
+<li><code>route_after_model</code> and <code>route_after_tools</code>: your four guards, now conditional edges.</li>
+<li>The bottom of <code>build_graph</code>: the graph itself, nine lines.</li>
+</ul>
+<p><strong>2. Run the 20 tasks once (about 5 min, a few cents).</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run graph_agent.py <span class="at">--tasks</span> tasks.json <span class="at">--verify</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run compare.py ../../chapter-03/lab03/results-hosted-good.csv results-graph-hosted.csv</span></code></pre></div>
+<p>If you no longer have the Lab 3 CSV, run <code>uv run agent.py --tasks tasks.json --verify</code> here first (the copy in this folder is identical). Lab 3 may have used <code>--repeat 3</code>: compare rates, not totals.</p>
+<p><strong>3. Answer in a few lines (10 min).</strong></p>
+<ol type="1">
+<li>Pass rate, tokens per run and seconds per run: graph vs hand loop. Same model, tools and prompt: are the differences larger than the run-to-run noise you saw in Lab 3?</li>
+<li>Lines of code for the loop itself: <code>run_agent()</code> in Lab 3 is about 55 lines; <code>State</code> plus <code>build_graph()</code> is about 90. What did those extra lines buy you so far? (Honest answer: for Part A, almost nothing. Hold that thought.)</li>
+<li>Name one thing that is now <em>harder</em> to see or debug than in your hand loop.</li>
+</ol>
+</section>
+<section id="part-b-pause-walk-away-resume-20-min" class="lab-part">
+<h2>Part B: pause, walk away, resume <span class="timebox">20 min</span></h2>
+<p>The graph has one extra tool, <code>send_email</code>, the only one with a side effect. It writes to <code>outbox/sent.jsonl</code> instead of sending mail. The harness, not the prompt, routes every <code>send_email</code> call to the <code>approve</code> node.</p>
+<p><strong>1. Start a run that will need approval.</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run graph_agent.py <span class="st">&quot;Email support-lead@example.com a short summary of the open support tickets of customer 2&quot;</span> <span class="at">--thread</span> demo1</span></code></pre></div>
+<p>It reads the tickets, proposes the email, prints the exact arguments and <strong>exits</strong>. The state is in <code>data/checkpoints.db</code>. Check that <code>outbox/</code> does not exist yet. Close the terminal if you like; that is the point.</p>
+<p><strong>2. Resume from a new process.</strong></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run graph_agent.py <span class="at">--resume</span> demo1 <span class="at">--approve</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> outbox/sent.jsonl</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run graph_agent.py <span class="at">--history</span> demo1</span></code></pre></div>
+<p>The history lists every checkpoint, newest first. Each one could be resumed or forked, which is how “time travel” debugging and “replay from step 4 with a different input” work.</p>
+<p><strong>3. Reject one.</strong> Start <code>--thread demo2</code> with the same task, then <code>--resume demo2 --reject &quot;use the team mailbox support@example.com&quot;</code>. Read the final answer: the model was told why, and nothing was sent.</p>
+<p><strong>4. Answer in a few lines.</strong></p>
+<ol type="1">
+<li>List what you would have to add to Lab 3’s <code>agent.py</code> to do what you just did: survive the process exit, resume at the right point, not repeat the ticket lookup, record the decision. Estimate the lines and the edge cases.</li>
+<li>The approver saw the full arguments. Where in a real deployment would this pause surface (a ticket, a chat message, a portal), and who is allowed to answer it? That is the identity question of Chapter 12.</li>
+<li>SQLite holds the checkpoints here. What would you use in production on OpenShift, and what happens to a paused run when the agent pod is redeployed?</li>
+</ol>
+<p>Now go back to Part A, question 2. The extra lines bought you this.</p>
+</section>
+<section id="part-c-the-decision-card-15-min" class="lab-part">
+<h2>Part C: the decision card <span class="timebox">15 min</span></h2>
+<p>Write a recommendation of at most one page for this customer. Use the 4.6 discovery answers below and the scoring matrix if it helps. Then compare with the model answer.</p>
+<p><strong>Banca Alpina</strong> (fictional), a mid-sized Italian bank.</p>
+<ul>
+<li>OpenShift on-premises in two data centres; some workloads on a public cloud. Customer data may not leave the EU, and the bank prefers self-hosted models for anything touching customer data.</li>
+<li>Twelve Java (Quarkus) development teams; one six-person Python data-science team.</li>
+<li>Use case: a back-office agent that reads a customer’s dispute case from three internal systems, drafts a reply, and proposes a refund. Refunds up to €500 need one approver; above that, two. Cases often wait days for customer documents.</li>
+<li>The data-science team built a convincing PoC in CrewAI on a hosted model. The head of architecture asks you: “Do we standardise on CrewAI?”</li>
+</ul>
+<p>Your card: (1) recommended framework and an alternative, with the deciding criteria; (2) what belongs in the platform rather than the framework; (3) three risks with mitigations; (4) two sentences for the data-science team about their PoC.</p>
+<details>
+<summary>
+Model answer (open after writing yours)
+</summary>
+<p><strong>1. Framework.</strong> For the production agent: <strong>Quarkus LangChain4j</strong> in the Java teams’ stack, because 12 Java teams will maintain it, it fits their security, CI and observability, and the process is known and regulated, so the bank should own the path. Durable waiting and two-level approval are modelled explicitly (a workflow or state machine in the service, persisted in the bank’s database, or a durable-execution engine). <strong>Alternative:</strong> LangGraph in Python if the data-science team will own and run it, because it has first-class checkpoints and interrupts. Not CrewAI Crews for this case: the path must be auditable, not emergent. No to “standardise on one framework”.</p>
+<p><strong>2. Platform, not framework.</strong> Self-hosted model serving (vLLM) behind an AI gateway; the three source systems exposed as MCP servers with per-user authorisation through an MCP gateway; refund execution as a separate, approval-gated tool owned by the payments team; agent identity and token exchange so the agent acts on behalf of the case worker; OpenTelemetry traces and an audit log kept on-premises; an evaluation set of real (anonymised) dispute cases.</p>
+<p><strong>3. Risks.</strong> Prompt injection through customer documents (structural controls: refund tool not reachable without approval, untrusted content separated from actions). Approval fatigue at the €500 threshold (show the full case and proposed amount; sample audits). Model quality drop when moving from the hosted PoC model to a self-hosted one (run the evaluation set on the target model before choosing).</p>
+<strong>4. To the data-science team.</strong> “Your PoC proved the value and gave us the first evaluation cases; that is the hard part. We will keep the prompts and tools, put the tools behind MCP so every team can use them, and build the production flow where the approval and waiting rules can be audited.”
+</details>
+</section>
+<p><strong>Deliverable.</strong> Paste the <code>compare.py</code> table, your answers to Part A question 2 and Part B question 1, and your decision card, and say “review Lab 4”.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Profile &#39;hosted&#39; is not configured</code></td>
+<td>No <code>.env</code> in <code>lab04/</code></td>
+<td><code>cp ../../chapter-03/lab03/.env .env</code></td>
+</tr>
+<tr class="even">
+<td>Run ends <code>truncated</code></td>
+<td>Reasoning model spent its output cap</td>
+<td>Raise <code>MAX_OUTPUT_TOKENS</code></td>
+</tr>
+<tr class="odd">
+<td>Part B never pauses; the model just answers</td>
+<td>It decided not to send email</td>
+<td>Re-run with a new <code>--thread</code> and a more explicit task (“send an email to …”)</td>
+</tr>
+<tr class="even">
+<td><code>Thread &#39;demo1&#39; already exists</code></td>
+<td>Thread names are unique</td>
+<td>Use <code>--thread demo3</code>, or delete <code>data/checkpoints.db</code> to start over</td>
+</tr>
+<tr class="odd">
+<td><code>is not waiting for approval</code></td>
+<td>Already resumed, or it finished without pausing</td>
+<td><code>--history demo1</code> shows where it is</td>
+</tr>
+<tr class="even">
+<td><code>Address already in use</code></td>
+<td>Port 8765 taken</td>
+<td>Set <code>FIXTURE_PORT=8766</code> in <code>.env</code></td>
+</tr>
+<tr class="odd">
+<td>Pass rate much lower than Lab 3</td>
+<td>Provider handles LangChain’s requests differently, or noise</td>
+<td>Re-run the failing ids with <code>--only id1,id2 --repeat 3</code> before concluding</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checkpoint">Checkpoint</h2>
+<p>Can you say in two sentences what a framework adds to a hand-written loop and what it does not? Place any framework a customer names in one of the five families? Run the discovery questions and the matrix? Explain why the platform should be framework-neutral, and state honestly what is GA and what is preview in Red Hat’s agent stack today? If yes, go on to <strong>Chapter 5: Context engineering, memory and RAG</strong>.</p>
+<h1 id="go-further">Go further: hands-on menu</h1>
+<p>Optional. Pick <strong>at most one per customer need</strong>, when the need is real; each is free or nearly free. The time is for a focused pass, not the whole course.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>If your customer…</th>
+<th>Do this</th>
+<th>Time</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>is a Java shop (most likely for you)</td>
+<td>Quarkus LangChain4j workshop, the agentic and MCP steps (quarkus.io/quarkus-workshop-langchain4j)</td>
+<td>2 h</td>
+<td>$0 with Ollama</td>
+</tr>
+<tr class="even">
+<td>uses or is choosing LangGraph</td>
+<td>LangChain Academy, <em>Introduction to LangGraph</em>: the modules on human in the loop and memory (academy.langchain.com)</td>
+<td>2 h</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>has a CrewAI PoC</td>
+<td>DeepLearning.AI short course on multi-agent systems with crewAI; then wrap a Crew inside a Flow</td>
+<td>1.5 h</td>
+<td>$0</td>
+</tr>
+<tr class="even">
+<td>needs long-running, durable agents</td>
+<td>Pydantic AI durable-execution guide with Temporal or DBOS, run locally</td>
+<td>2 h</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>is Microsoft-centric or migrating from Semantic Kernel / AutoGen</td>
+<td>Microsoft Agent Framework samples (github.com/microsoft/agent-framework): one agent, one workflow with a request/response approval</td>
+<td>1.5 h</td>
+<td>$0 to $1</td>
+</tr>
+<tr class="even">
+<td>mixes languages or wants A2A now</td>
+<td>Google ADK quickstart in two languages, then call one from the other over A2A (adk.dev)</td>
+<td>2 h</td>
+<td>$0 to $1</td>
+</tr>
+<tr class="odd">
+<td>asks about Red Hat’s agent API</td>
+<td>Run OGX (formerly Llama Stack) locally with Ollama and call its Responses API with the OpenAI SDK (ogx-ai.github.io)</td>
+<td>1 h</td>
+<td>$0</td>
+</tr>
+<tr class="even">
+<td>asks about agents on Kubernetes</td>
+<td>kagent or Kagenti on <code>kind</code> (also previews Chapter 14)</td>
+<td>2 h</td>
+<td>$0</td>
+</tr>
+</tbody>
+</table>
+<p>A useful 30-minute exercise for any framework you study: port <code>run_tools</code> from <code>graph_agent.py</code> into it, run 5 of the Lab 3 tasks, and note how it does approval. You will remember a framework far better from that than from its tutorial.</p>
+<h1 id="self-check">Self-check</h1>
+<details>
+<summary>
+<ol type="1">
+<li>A customer asks: “Why would we need a framework if the agent loop is 50 lines?”
+</summary></li>
+</ol>
+You may not, for a narrow agent. A framework earns its place by what surrounds the loop: saved state and resume, asynchronous human approval, durable long-running execution, multi-agent orchestration, integrations and tracing. If the use case needs approval or waiting (most back-office cases do), writing and maintaining that plumbing yourself is the expensive part.
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Place each in a family: CrewAI Crews, LangGraph, Pydantic AI, Claude Agent SDK, Spring AI, kagent.
+</summary></li>
+</ol>
+Role-based; graph orchestrator; code-first SDK; agent harness; JVM framework; Kubernetes-native agent platform (it runs agents, it is not the framework inside them).
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Why is “approve in the system prompt” not human in the loop?
+</summary></li>
+</ol>
+A prompt is a request to the model, not a control. Real approval is a pause in the harness that the model cannot skip: the action is not executed until a human answers, and the decision is recorded. In Lab 4 the routing to <code>approve</code> is code, and a rejected call never reaches <code>send_email</code>.
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A customer wants one mandatory framework for the whole bank. What do you propose instead?
+</summary></li>
+</ol>
+Standardise the seams: models behind a gateway, tools as MCP servers behind a gateway with per-user policy, A2A for agent-to-agent, shared identity, OpenTelemetry to the bank’s backend, and a framework-independent evaluation set. Allow two or three frameworks, chosen by language and use-case style. That survives acquisitions, vendor products and framework churn.
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>When is a hyperscaler managed agent service the right recommendation?
+</summary></li>
+</ol>
+A single-cloud customer with no data-residency or air-gap constraints, a short time-to-value target, and acceptance of runtime lock-in. Say so; credibility is worth more than one deal. Then make sure tools are still MCP servers, so the decision can be revisited.
+</details>
+<details>
+<summary>
+<ol start="6" type="1">
+<li>What does the AutoGen/Semantic Kernel, Flowise and Llama Stack/OGX history teach about framework risk?
+</summary></li>
+</ol>
+Sponsors change direction: maintenance mode, end of life, renames with breaking changes, all within about a year. Mitigate with permissive licences, pinned versions, a thin internal interface around the framework, standards at the seams, and an evaluation set that proves a migration did not break behaviour.
+</details>
+<h1 class="sources" id="reading-and-sources">Reading and sources</h1>
+<p>Search for the current edition of each before you rely on it; the version facts below were checked in early December 2026.</p>
+<ul>
+<li>LangChain docs: <em>Release policy</em> and <em>Versioning</em> (LangChain and LangGraph 1.0 as LTS), and <em>Human-in-the-loop</em> (middleware decisions approve, edit, reject, respond): <a href="https://docs.langchain.com/oss/python/release-policy" class="uri">https://docs.langchain.com/oss/python/release-policy</a>, <a href="https://docs.langchain.com/oss/python/langchain/human-in-the-loop" class="uri">https://docs.langchain.com/oss/python/langchain/human-in-the-loop</a></li>
+<li>Microsoft: <em>Microsoft Agent Framework reaches Release Candidate</em> (Feb 2026), the 1.0 GA announcement (April 2026), and the Semantic Kernel and AutoGen migration guides: <a href="https://devblogs.microsoft.com/foundry/microsoft-agent-framework-reaches-release-candidate/" class="uri">https://devblogs.microsoft.com/foundry/microsoft-agent-framework-reaches-release-candidate/</a>, <a href="https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-semantic-kernel" class="uri">https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-semantic-kernel</a></li>
+<li>CrewAI documentation, <em>Introduction</em> (Crews and Flows): <a href="https://docs.crewai.com/en/introduction" class="uri">https://docs.crewai.com/en/introduction</a></li>
+<li>Pydantic AI, <em>Durable execution</em> overview: <a href="https://pydantic.dev/docs/ai/durable-execution/overview/" class="uri">https://pydantic.dev/docs/ai/durable-execution/overview/</a></li>
+<li>OpenAI, <em>The next evolution of the Agents SDK</em> (April 2026): <a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/" class="uri">https://openai.com/index/the-next-evolution-of-the-agents-sdk/</a></li>
+<li>Google Cloud blog, <em>One Agent Development Kit, five languages</em> (October 2026): <a href="https://cloud.google.com/blog/topics/developers-practitioners/one-agent-development-kit-five-languages" class="uri">https://cloud.google.com/blog/topics/developers-practitioners/one-agent-development-kit-five-languages</a></li>
+<li>AWS, <em>Introducing Strands Agents 1.0</em>: <a href="https://aws.amazon.com/blogs/opensource/introducing-strands-agents-1-0-production-ready-multi-agent-orchestration-made-simple" class="uri">https://aws.amazon.com/blogs/opensource/introducing-strands-agents-1-0-production-ready-multi-agent-orchestration-made-simple</a></li>
+<li>Anthropic, Claude Agent SDK overview and hosting guide: <a href="https://code.claude.com/docs/en/agent-sdk/overview" class="uri">https://code.claude.com/docs/en/agent-sdk/overview</a></li>
+<li>Spring, <em>Spring AI 2.0.0 GA</em> (June 2026): <a href="https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/" class="uri">https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/</a></li>
+<li>Quarkus LangChain4j workshop: <a href="https://quarkus.io/quarkus-workshop-langchain4j/" class="uri">https://quarkus.io/quarkus-workshop-langchain4j/</a></li>
+<li>OGX: <em>From Llama Stack to OGX</em>: <a href="https://ogx-ai.github.io/blog/from-llama-stack-to-ogx" class="uri">https://ogx-ai.github.io/blog/from-llama-stack-to-ogx</a>; Red Hat OpenShift AI 3.5, <em>Llama Stack to OGX migration</em>: <a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_ogx/llama-stack-to-ogx-migration_rag" class="uri">https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_ogx/llama-stack-to-ogx-migration_rag</a></li>
+<li>Red Hat AI, <em>What’s new, what’s next, Q3 2026</em> (roadmap deck; treat dates as plans): <a href="https://www.redhat.com/rhdc/managed-files/Red-Hat-AI-Q3-2026-Whats-New-Whats-Next.pdf" class="uri">https://www.redhat.com/rhdc/managed-files/Red-Hat-AI-Q3-2026-Whats-New-Whats-Next.pdf</a></li>
+<li>Red Hat blog, <em>Building enterprise-ready AI agents: streamlined development with Red Hat OpenShift AI</em>: <a href="https://www.redhat.com/en/blog/building-enterprise-ready-ai-agents-streamlined-development-red-hat-openshift-ai" class="uri">https://www.redhat.com/en/blog/building-enterprise-ready-ai-agents-streamlined-development-red-hat-openshift-ai</a></li>
+<li>Kagenti, <em>About</em>: <a href="https://kagenti.github.io/ecosystem-guide/about/" class="uri">https://kagenti.github.io/ecosystem-guide/about/</a>; kagent: <a href="https://github.com/kagent-dev/kagent" class="uri">https://github.com/kagent-dev/kagent</a></li>
+<li>On low-code licensing and the Flowise end of life: the Flowise repository notice, and independent summaries such as <a href="https://wz-it.com/en/blog/dify-flowise-langflow-n8n-comparison/" class="uri">https://wz-it.com/en/blog/dify-flowise-langflow-n8n-comparison/</a></li>
+</ul>
+<h1 id="appendices">Appendices: quick-reference tables</h1>
+<p>Optional. The lessons carry the trade-offs. These tables are for scanning before a customer meeting.</p>
+<h2 id="app-a">Appendix A: Framework comparison</h2>
+<p><em>Supports Lessons 4.2 and 4.3.</em> “Native” means built in; “add-on” means through an integration or a separate package. Licences are for the open-source core; check the repository, and whether the features the customer needs are in the open part, before you quote one.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Framework</th>
+<th>Family</th>
+<th>Languages</th>
+<th>Licence</th>
+<th>State / durability</th>
+<th>Human approval</th>
+<th>MCP / A2A</th>
+<th>Sponsor</th>
+<th>Strong when</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LangGraph</td>
+<td>Graph</td>
+<td>Python, TypeScript</td>
+<td>MIT</td>
+<td>Native checkpointers (memory, SQLite, Postgres)</td>
+<td>Native <code>interrupt()</code>; LangChain middleware</td>
+<td>MCP (adapters, built in since 2026); A2A via platform</td>
+<td>LangChain</td>
+<td>Owned paths, approvals, resume</td>
+<td>Tracing defaults to LangSmith; concepts to learn</td>
+</tr>
+<tr class="even">
+<td>Microsoft Agent Framework</td>
+<td>Graph + agents</td>
+<td>Python, .NET</td>
+<td>MIT</td>
+<td>Workflow checkpoints; Foundry hosting</td>
+<td>Request/response in workflows</td>
+<td>MCP and A2A</td>
+<td>Microsoft</td>
+<td>.NET, Azure, Entra estates</td>
+<td>Best features lean on Foundry</td>
+</tr>
+<tr class="odd">
+<td>CrewAI</td>
+<td>Role-based + Flows</td>
+<td>Python</td>
+<td>MIT (AMP commercial)</td>
+<td>Flows persist state</td>
+<td>Task-level human input</td>
+<td>MCP; check A2A status</td>
+<td>CrewAI Inc.</td>
+<td>Fast multi-agent demos; Flows for control</td>
+<td>Token cost, emergent behaviour</td>
+</tr>
+<tr class="even">
+<td>LlamaIndex Workflows</td>
+<td>Event-driven</td>
+<td>Python, TypeScript</td>
+<td>MIT</td>
+<td>Workflow context, resumable</td>
+<td>Human-in-the-loop events</td>
+<td>MCP</td>
+<td>LlamaIndex</td>
+<td>Document- and RAG-heavy agents</td>
+<td>Smaller agent community than LangGraph</td>
+</tr>
+<tr class="odd">
+<td>Pydantic AI</td>
+<td>Code-first</td>
+<td>Python</td>
+<td>MIT</td>
+<td>Add-on durable engines (Temporal, DBOS, Prefect, Restate…)</td>
+<td>Deferred tools / approval</td>
+<td>MCP; A2A</td>
+<td>Pydantic</td>
+<td>Type safety, durability by engine</td>
+<td>Assemble more yourself</td>
+</tr>
+<tr class="even">
+<td>OpenAI Agents SDK</td>
+<td>Code-first + harness</td>
+<td>Python, TypeScript</td>
+<td>MIT</td>
+<td>Sessions; sandboxes (2026)</td>
+<td>Tool approval</td>
+<td>MCP</td>
+<td>OpenAI</td>
+<td>OpenAI-model shops, sandboxed work</td>
+<td>Best with OpenAI models</td>
+</tr>
+<tr class="odd">
+<td>Google ADK</td>
+<td>Code-first</td>
+<td>Python, TS, Go, Java, Kotlin</td>
+<td>Apache 2.0</td>
+<td>Session services</td>
+<td>Tool confirmation</td>
+<td>MCP; A2A native</td>
+<td>Google</td>
+<td>Polyglot estates, A2A</td>
+<td>Best integrations on Google Cloud</td>
+</tr>
+<tr class="even">
+<td>AWS Strands Agents</td>
+<td>Code-first</td>
+<td>Python, TypeScript</td>
+<td>Apache 2.0</td>
+<td>Session managers</td>
+<td>Hooks</td>
+<td>MCP; A2A</td>
+<td>AWS</td>
+<td>Model-driven agents, AWS estates</td>
+<td>Best integrations on AWS</td>
+</tr>
+<tr class="odd">
+<td>smolagents</td>
+<td>Code-as-action</td>
+<td>Python</td>
+<td>Apache 2.0</td>
+<td>Minimal</td>
+<td>Minimal</td>
+<td>MCP</td>
+<td>Hugging Face</td>
+<td>Research, code-action experiments</td>
+<td>Needs a real sandbox; light on ops</td>
+</tr>
+<tr class="even">
+<td>Claude Agent SDK</td>
+<td>Harness</td>
+<td>Python, TypeScript</td>
+<td>MIT repo, used under Anthropic’s terms</td>
+<td>Sessions, checkpointing</td>
+<td>Permission modes and hooks</td>
+<td>MCP</td>
+<td>Anthropic</td>
+<td>Coding, files, research agents</td>
+<td>Claude models only; sandbox required</td>
+</tr>
+<tr class="odd">
+<td>Quarkus LangChain4j / LangChain4j</td>
+<td>JVM</td>
+<td>Java</td>
+<td>Apache 2.0</td>
+<td>Your service and database</td>
+<td>In your service</td>
+<td>MCP client and server</td>
+<td>Community, with Red Hat and IBM engineers</td>
+<td>Java shops on OpenShift</td>
+<td>Patterns arrive after Python</td>
+</tr>
+<tr class="even">
+<td>Spring AI 2.0</td>
+<td>JVM</td>
+<td>Java</td>
+<td>Apache 2.0</td>
+<td>Your service; advisors</td>
+<td>Advisor chain</td>
+<td>MCP (official Java SDK)</td>
+<td>Broadcom (Spring)</td>
+<td>Spring Boot 4 estates</td>
+<td>Spring Boot 4 baseline</td>
+</tr>
+<tr class="odd">
+<td>n8n</td>
+<td>Low-code</td>
+<td>Visual + JS</td>
+<td>Sustainable Use License (fair-code)</td>
+<td>Workflow executions</td>
+<td>Wait / approval nodes</td>
+<td>MCP</td>
+<td>n8n GmbH</td>
+<td>Integration-heavy automations</td>
+<td>Not OSI open source; paid governance</td>
+</tr>
+<tr class="even">
+<td>Langflow</td>
+<td>Low-code</td>
+<td>Visual + Python</td>
+<td>MIT</td>
+<td>Flow runs</td>
+<td>Limited</td>
+<td>MCP both ways</td>
+<td>DataStax (IBM)</td>
+<td>Python teams prototyping visually</td>
+<td>Low-code ceiling</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-b-the-same-agent-three-ways">Appendix B: The same agent, three ways</h2>
+<p><em>Supports Lesson 4.1 and the lab.</em> What your three implementations do, measured on Lab 3’s tasks.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Lab 2/3 hand loop</th>
+<th>Lab 4 graph</th>
+<th>What the difference costs or buys</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Loop code</td>
+<td>about 55 lines</td>
+<td>about 90 lines (state + graph)</td>
+<td>More concepts; explicit structure</td>
+</tr>
+<tr class="even">
+<td>State on crash</td>
+<td>lost</td>
+<td>saved after every node</td>
+<td>Resume instead of restart</td>
+</tr>
+<tr class="odd">
+<td>Human approval</td>
+<td>not possible without new code</td>
+<td>a node with <code>interrupt()</code></td>
+<td>Asynchronous, auditable pause</td>
+</tr>
+<tr class="even">
+<td>History / replay</td>
+<td>your JSONL log only</td>
+<td>every checkpoint, resumable or forkable</td>
+<td>Debugging and “what if” replays</td>
+</tr>
+<tr class="odd">
+<td>Dependencies</td>
+<td><code>openai</code>, <code>python-dotenv</code></td>
+<td>plus LangGraph, LangChain core, a checkpointer</td>
+<td>Supply chain and upgrade cadence</td>
+</tr>
+<tr class="even">
+<td>Tracing</td>
+<td>your logger</td>
+<td>your logger, or LangSmith / OpenTelemetry integrations</td>
+<td>Choose where traces live</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-c-red-hat-agent-stack-status-as-of-the-q3-2026-roadmap">Appendix C: Red Hat agent stack status, as of the Q3 2026 roadmap</h2>
+<p><em>Supports Lesson 4.5.</em> From Red Hat’s roadmap deck; <strong>verify against current release notes before you quote it.</strong> GA = generally available; TP = Technology Preview; DP = Developer Preview.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>OpenShift AI 3.5 (Aug 2026)</th>
+<th>Planned</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OGX (formerly Llama Stack): Responses API, RAG APIs</td>
+<td>GA</td>
+<td>3.5 adds multi-tenancy (OAuth2, ABAC); status not stated in the deck</td>
+</tr>
+<tr class="even">
+<td>MCP Gateway</td>
+<td>TP</td>
+<td>GA in 3.6</td>
+</tr>
+<tr class="odd">
+<td>MCP Catalog / Lifecycle / Registry</td>
+<td>DP / TP / TP</td>
+<td>GA in 3.6</td>
+</tr>
+<tr class="even">
+<td>OpenShell (agent sandbox, SPIFFE identity, audit)</td>
+<td>DP</td>
+<td>TP in 3.6</td>
+</tr>
+<tr class="odd">
+<td>Agent Catalog, saved agent configurations</td>
+<td>DP</td>
+<td>Deploy as agents in 3.6</td>
+</tr>
+<tr class="even">
+<td>A2A</td>
+<td>Agent metadata uses the A2A Agent Card schema</td>
+<td>A2A in the AI Gateway in 3.6</td>
+</tr>
+<tr class="odd">
+<td>Guardrails</td>
+<td>NeMo Guardrails default; at the AI Gateway TP</td>
+<td>Guardrails for MCP servers planned Q4 2026</td>
+</tr>
+<tr class="even">
+<td>Frameworks run as workloads</td>
+<td>LangGraph, CrewAI and others, bring your own</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

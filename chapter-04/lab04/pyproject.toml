@@ -1,0 +1,6 @@
+[project]
+name = "lab04"
+version = "0.1.0"
+description = "Lab 4: the Lab 3 agent as a LangGraph graph, with a durable human approval step"
+requires-python = ">=3.11"
+dependencies = ["openai", "python-dotenv", "langgraph>=1.2,<2", "langgraph-checkpoint-sqlite>=3,<4", "langchain-openai>=1,<2"]
