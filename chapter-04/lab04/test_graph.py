@@ -170,7 +170,7 @@ class CliTest(unittest.TestCase):
         h = cli("--history", "demo1")
         self.assertIn("next=['END']", h.stdout)
         self.assertNotEqual(cli("--resume", "demo1", "--approve").returncode, 0)   # nothing left to approve
-        srv.shutdown()
+        srv.shutdown(); srv.server_close()
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ pause for human approval, survive a process exit, and resume later.
 
 Part A, same 20 tasks as Lab 3 (same tools, grading and summary, so the numbers are comparable):
     uv run graph_agent.py --tasks tasks.json --verify
+    uv run graph_agent.py --tasks tasks.json --only sql-revenue --trace     # watch one task step by step
 Part B, durable approval (send_email is the only tool with a side effect, and it is gated):
     uv run graph_agent.py "Email support-lead@example.com a summary of customer 2's open tickets" --thread demo1
     uv run graph_agent.py --resume demo1 --approve            # or: --reject "wrong recipient"
@@ -197,13 +198,52 @@ def summary_of(values: dict, prices: tuple, t0: float) -> dict:
             "cost": cost, "seconds": round(time.time() - t0, 1), "observed": "\n".join(observed)}
 
 
-def run_once(llm, prices, task: str, settings: dict, actions=False) -> dict:
-    """One batch run, in memory (no files), so Part A compares like with like."""
+def _event(node: str, update: dict) -> dict:
+    """One log record per node execution: what the node changed, in plain JSON."""
+    ev = {"node": node}
+    for m in (update or {}).get("messages", []):
+        if isinstance(m, AIMessage):
+            if m.tool_calls:
+                ev["tool_calls"] = [{"name": tc["name"], "args": tc["args"]} for tc in m.tool_calls]
+            if m.content:
+                ev["text"] = m.content
+            ev["tokens"] = [update.get("tokens_in", 0), update.get("tokens_out", 0)]
+        elif isinstance(m, ToolMessage):
+            ev.setdefault("results", []).append(str(m.content)[:500])
+    if (update or {}).get("stop"):
+        ev["stop"] = update["stop"]
+    return ev
+
+
+def _show(ev: dict):
+    if "tool_calls" in ev:
+        for tc in ev["tool_calls"]:
+            print(f"     {ev['node']:<6} -> {tc['name']}({json.dumps(tc['args'])[:150]})")
+    if "results" in ev:
+        for r in ev["results"]:
+            print(f"     {ev['node']:<6} <- {r[:150].replace(chr(10), ' ')}")
+    if "text" in ev:
+        print(f"     {ev['node']:<6} :: {ev['text'][:200].replace(chr(10), ' ')}")
+    if "stop" in ev and "text" not in ev:
+        print(f"     {ev['node']:<6} stop={ev['stop']}")
+
+
+def run_once(llm, prices, task: str, settings: dict, actions=False, log=None, trace=False) -> dict:
+    """One batch run, in memory, so Part A compares like with like. stream() yields each node's update as it
+    happens: the same information your Lab 3 loop logged by hand, which we write to logs/ and optionally print."""
     t0 = time.time()
     graph = build_graph(llm, build_toolset(actions), settings, InMemorySaver(), deadline=t0 + settings["max_seconds"])
     cfg = {"configurable": {"thread_id": "batch"}, "recursion_limit": settings["max_steps"] * 3 + 5}
+    if trace:
+        print()
     try:
-        graph.invoke(initial_state(task), cfg)
+        for chunk in graph.stream(initial_state(task), cfg, stream_mode="updates"):
+            for node, update in chunk.items():
+                ev = _event(node, update)
+                if log:
+                    log.write(json.dumps({"t": round(time.time() - t0, 2), **ev}) + "\n")
+                if trace:
+                    _show(ev)
     except GraphRecursionError:
         pass
     return summary_of(graph.get_state(cfg).values, prices, t0)
@@ -214,13 +254,17 @@ def batch(a, settings):
     with open(a.tasks) as f:
         tasks = agent.select_tasks(json.load(f), a.only)
     out = HERE / f"results-graph-{a.profile}.csv"
+    (HERE / "logs").mkdir(exist_ok=True)
+    logpath = HERE / "logs" / f"{datetime.now():%Y%m%d-%H%M%S}-graph-{a.profile}.jsonl"
+    log = logpath.open("w")
     rows = []
     try:
         for t in tasks:
             for k in range(1, a.repeat + 1):
                 tag = f" (run {k}/{a.repeat})" if a.repeat > 1 else ""
                 print(f"== [{t['id']}]{tag}", end="", flush=True)
-                r = run_once(llm, prices, t["task"], settings)
+                log.write(json.dumps({"task": t["id"], "run": k}) + "\n")
+                r = run_once(llm, prices, t["task"], settings, log=log, trace=a.trace)
                 verdict = agent.grade(t, r["answer"]) if ("expect" in t or "expect_any" in t or "forbid" in t) else "-"
                 bad = agent.ungrounded(r["answer"], t["task"], r["observed"]) if a.verify else []
                 if bad and verdict == "PASS":
@@ -233,8 +277,9 @@ def batch(a, settings):
                 agent.save_csv(rows, out)
     except KeyboardInterrupt:
         print("\n\nInterrupted: summarising the runs completed so far.")
+    log.close()
     if rows:
-        print(f"\nSaved {out.name}")
+        print(f"\nSaved {out.name}; step-by-step log in logs/{logpath.name}")
         agent.summarise(rows, a.repeat)
 
 
@@ -300,6 +345,7 @@ def main():
     ap.add_argument("--approve", action="store_true")
     ap.add_argument("--reject", metavar="REASON")
     ap.add_argument("--history", metavar="THREAD", help="Part B: list the checkpoints of a thread")
+    ap.add_argument("--trace", action="store_true", help="Part A: print every node's tool calls, results and answer")
     agent.add_common_args(ap)     # --profile --max-steps --max-tokens --max-output-tokens --max-seconds --timeout --repeat --verify --only
     a = ap.parse_args()
     if a.resume and not (a.approve or a.reject):
