@@ -89,15 +89,15 @@ Commands in a lab folder reach the shared toolkit at `../../lab-env/`. Each new 
 **Go further:** Quarkus LangChain4j workshop, LangChain Academy, CrewAI, Pydantic AI durable execution, Microsoft Agent Framework, Google ADK with A2A, OGX, kagent / Kagenti.
 
 ### Chapter 5: Context engineering, memory and RAG
-- 5.1 Context engineering: what goes into the window and when; compaction, summarization, isolation via sub-agents
-- 5.2 Memory types: short-term, long-term, episodic, procedural; storage options
-- 5.3 RAG done right (chunking, hybrid search, reranking, metadata, citations), and agentic RAG
-- 5.4 Vector stores: pgvector, Milvus, Qdrant, Chroma; when Postgres is enough
-- 5.5 Skills and instruction files (`AGENTS.md`, Agent Skills)
-- 5.6 Customer kit: RAG vs fine-tuning vs tools; vector store choice
+- 5.1 Context engineering: what fills the window; write, select, compress, isolate; context rot; what MCP tool lists cost
+- 5.2 Memory: short-term, semantic, episodic, procedural; hot-path vs background writing; framework stores, memory services, provider memory; GDPR and memory poisoning
+- 5.3 RAG done right (parsing with Docling, chunking, hybrid search, reranking, metadata and permission filters, citations, evaluation), agentic RAG, and retrieval exposed through MCP
+- 5.4 Vector stores: pgvector, Milvus, Qdrant, existing search engines; when Postgres is enough; OGX vector stores on OpenShift AI
+- 5.5 Skills and instruction files (`AGENTS.md`, Agent Skills, both now at the Agentic AI Foundation)
+- 5.6 Customer kit: discovery questions, technique-by-need table (RAG, fine-tuning, tools, skills, long context), profiles, objections
 
-**Lab 5 (about 75 min, $0):** agentic RAG over a small folder of Red Hat docs with local embeddings; measure hit rate on 20 questions before and after reranking.
-**Go further:** a hybrid-search comparison on pgvector vs a dedicated vector database; a context-compaction experiment on a long Lab 4 thread.
+**Lab 5 (about 75 min, $0 to a few cents):** a fictional bank's knowledge base with planted traps (paraphrases, error codes, near-duplicate runbooks, superseded policies, multi-hop questions, an injected vendor page). Part A scores six retrieval pipelines (BM25, dense, hybrid, reranker, metadata filter) on 20 questions with local models, no LLM. Part B compares classic and agentic RAG on the same retriever. Part C: a one-page design for a fictional insurer (model answer included).
+**Go further:** Docling, pgvector hybrid search in SQL, OGX vector stores, Milvus, a compaction experiment on a long Lab 4 thread, LangGraph store or Mem0, contextual retrieval, writing a skill.
 
 ### Chapter 6: Multi-agent systems and A2A
 - 6.1 Why and why not: specialization and context isolation vs cost, complexity, compounding errors

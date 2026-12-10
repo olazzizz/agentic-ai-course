@@ -1,0 +1,6 @@
+[project]
+name = "lab05"
+version = "0.1.0"
+description = "Lab 5: retrieval quality (BM25, dense, hybrid, rerank, metadata filter) and classic vs agentic RAG"
+requires-python = ">=3.11,<3.14"
+dependencies = ["openai", "python-dotenv", "numpy>=1.26", "fastembed>=0.7,<1"]

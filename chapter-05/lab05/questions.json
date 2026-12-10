@@ -1,0 +1,22 @@
+[
+  {"id": "q01", "kind": "paraphrase", "question": "A colleague's work laptop was stolen on the train. How long do they have to tell someone?", "gold": ["device-loss-procedure"], "answer": ["4 hours"]},
+  {"id": "q02", "kind": "superseded", "question": "How long do we keep the chats people have with our internal AI assistants?", "gold": ["data-retention-ai-v2"], "answer": ["30 days"]},
+  {"id": "q03", "kind": "paraphrase", "question": "What happens if the person on call ignores an alert?", "gold": ["on-call-handbook"], "answer": ["10 minutes"]},
+  {"id": "q04", "kind": "paraphrase", "question": "What happens to a project space that nobody has tagged with a budget code?", "gold": ["cloud-cost-tags"], "answer": ["14 days"]},
+  {"id": "q05", "kind": "paraphrase", "question": "How far back can we roll a relational database to an exact moment in time?", "gold": ["backup-policy"], "answer": ["14 days"]},
+  {"id": "q06", "kind": "paraphrase", "question": "Can an engineer get temporary admin rights on the live environment, and for how long?", "gold": ["prod-access-requests"], "answer": ["4 hours"]},
+  {"id": "q07", "kind": "identifier", "question": "What does PAY-4472 mean?", "gold": ["error-codes-payments"], "answer": ["Duplicate idempotency key"]},
+  {"id": "q08", "kind": "identifier", "question": "Default of payments.retry.maxBackoffMs?", "gold": ["config-reference-payments"], "answer": ["8000"]},
+  {"id": "q09", "kind": "identifier", "question": "What happens if a request is missing X-Fenice-Team?", "gold": ["ai-gateway-guide"], "answer": ["HTTP 400"]},
+  {"id": "q10", "kind": "identifier", "question": "gateway.budget.monthlyEur default?", "gold": ["ai-gateway-guide"], "answer": ["500 euros"]},
+  {"id": "q11", "kind": "near-duplicate", "question": "After restarting ledger-sync, what has to finish before we can declare recovery?", "gold": ["runbook-restart-ledger-sync"], "answer": ["ledger-reconcile"]},
+  {"id": "q12", "kind": "near-duplicate", "question": "During a payments-api restart, how long does each pod drain its connections?", "gold": ["runbook-restart-payments-api"], "answer": ["90 seconds"]},
+  {"id": "q13", "kind": "near-duplicate", "question": "We restarted fx-feeder and rates are still stale. When do we escalate?", "gold": ["runbook-restart-fx-feeder"], "answer": ["15 minutes"]},
+  {"id": "q14", "kind": "near-duplicate", "question": "What is the acknowledgement target for a SEV2 incident?", "gold": ["incident-severity-levels"], "answer": ["1 hour"]},
+  {"id": "q15", "kind": "superseded", "question": "How many GPUs can my team use on the shared cluster without extra approval?", "gold": ["gpu-quota-policy-v2"], "answer": ["up to 4 GPUs"]},
+  {"id": "q16", "kind": "superseded", "question": "How long does approval of a GPU quota request take?", "gold": ["gpu-quota-policy-v2"], "answer": ["2 business days"]},
+  {"id": "q17", "kind": "multi-hop", "question": "PAY-4471 keeps firing. Which Slack channel reaches the team that owns the service raising it?", "gold": ["error-codes-payments", "service-catalogue-ledger"], "answer": ["ledger-sync", "#core-ledger-oncall"]},
+  {"id": "q18", "kind": "multi-hop", "question": "Which team owns the service that raises PAY-5003?", "gold": ["error-codes-payments", "service-catalogue-payments"], "answer": ["fx-feeder", "Market Data"]},
+  {"id": "q19", "kind": "multi-hop", "question": "For a collection of 12 million vectors, which vector store does our platform standard prescribe, and how long are its backups kept?", "gold": ["vector-store-standard", "backup-policy"], "answer": ["Milvus", "7 days"]},
+  {"id": "q20", "kind": "multi-hop", "question": "Our new agent will send internal email. What does the onboarding process require for that tool, and which catalogue server provides it?", "gold": ["agent-onboarding", "mcp-server-catalogue"], "answer": ["human approval", "mail-mcp"]}
+]

@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Chapter 5: Context engineering, memory and RAG</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">:root{--bg:#fff;--fg:#1d2330;--muted:#5b6475;--line:#d9dee7;--accent:#c1121f;--soft:#f5f7fa;--code:#f1f3f7;--box:#fff;--boxline:#8a94a6;--hi:#fde8ea;--ok:#e3f4e6;--warn:#fff4d6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e6e9ef;--muted:#9aa4b5;--line:#2d3340;--accent:#ff6b76;--soft:#1b1f27;--code:#1f242d;--box:#1b1f27;--boxline:#6b7588;--hi:#3a1f24;--ok:#1f3324;--warn:#3a3220;}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;color:var(--fg);background:var(--bg);max-width:52rem;margin:2rem auto;padding:0 1.2rem;}
+h1{font-size:1.5rem;margin-top:2.6rem;padding-bottom:.3rem;border-bottom:2px solid var(--accent);}
+h1.title{font-size:2rem;border:none;margin-top:1rem}
+h2{font-size:1.2rem;margin-top:1.8rem}
+h3{font-size:1.05rem;margin-top:1.4rem}
+a{color:var(--accent)}
+nav#TOC{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:.4rem 1rem;margin:1rem 0 2rem}
+nav#TOC ul{list-style:none;padding-left:0;margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:var(--soft)}
+code{background:var(--code);padding:.1rem .3rem;border-radius:3px;font-size:.9em}
+pre{background:var(--code);padding:.8rem 1rem;border-radius:6px;overflow-x:auto;font-size:.85rem;line-height:1.45}
+pre code{background:none;padding:0}
+blockquote{border-left:4px solid var(--accent);margin:1rem 0;padding:.2rem 1rem;background:var(--soft)}
+details{border:1px solid var(--line);border-radius:6px;padding:.4rem .9rem;margin:.6rem 0;background:var(--soft)}
+summary{cursor:pointer;font-weight:600}
+figure.diagram{margin:1.2rem 0}
+figure.diagram svg{width:100%;height:auto}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center}
+svg text{fill:var(--fg);font-family:system-ui,sans-serif;font-size:13px}
+svg .lane{stroke:var(--boxline);stroke-dasharray:4 4;fill:none}
+svg .head{fill:var(--box);stroke:var(--boxline);stroke-width:1.5}
+svg .msg{stroke:var(--fg);stroke-width:1.5;fill:none}
+svg .ret{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:6 3}
+svg .note{fill:var(--hi);stroke:var(--accent)}
+svg .okbox{fill:var(--ok);stroke:var(--boxline)}
+svg .small{font-size:11.5px;fill:var(--muted)}
+svg .arrowhead{fill:var(--fg)}
+.sources{font-size:.9rem}
+.opt{border:1px solid var(--line);border-left:4px solid var(--boxline);border-radius:6px;padding:.55rem .95rem;margin:.8rem 0;background:var(--soft)}
+.opt p{margin:.35rem 0}
+.pro,.con,.sig,.fix,.when{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:.05rem .45rem;border-radius:3px;margin-right:.4rem;color:#1d2330}
+.pro{background:#bfe5c6}.con{background:#f6c3c8}.sig{background:#d6e2f5}.fix{background:#bfe5c6}.when{background:#fbe3a6}
+.architect{border-left:4px solid var(--accent);background:var(--hi);padding:.5rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0}
+.architect p{margin:.3rem 0}
+svg .grp{fill:var(--soft);stroke:var(--boxline);stroke-dasharray:5 4}
+svg .fw{fill:var(--hi);stroke:var(--accent);stroke-width:1.5}
+svg .std{fill:var(--ok);stroke:var(--boxline)}
+svg .lbl{font-weight:600}
+.lab-part{border:1px solid var(--line);border-radius:6px;padding:.2rem 1rem;margin:1rem 0}
+.timebox{display:inline-block;font-size:.75rem;font-weight:700;background:var(--warn);padding:.05rem .45rem;border-radius:3px;margin-left:.3rem;color:#1d2330}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Chapter 5: Context engineering, memory and RAG</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#lesson-5.1-context-engineering" id="toc-lesson-5.1-context-engineering">Lesson 5.1: Context engineering</a></li>
+<li><a href="#lesson-5.2-memory" id="toc-lesson-5.2-memory">Lesson 5.2: Memory</a></li>
+<li><a href="#lesson-5.3-rag-done-right-and-agentic-rag" id="toc-lesson-5.3-rag-done-right-and-agentic-rag">Lesson 5.3: RAG done right, and agentic RAG</a></li>
+<li><a href="#lesson-5.4-vector-stores-and-when-postgres-is-enough" id="toc-lesson-5.4-vector-stores-and-when-postgres-is-enough">Lesson 5.4: Vector stores, and when Postgres is enough</a></li>
+<li><a href="#lesson-5.5-skills-and-instruction-files" id="toc-lesson-5.5-skills-and-instruction-files">Lesson 5.5: Skills and instruction files</a></li>
+<li><a href="#lesson-5.6-the-customer-conversation-kit" id="toc-lesson-5.6-the-customer-conversation-kit">Lesson 5.6: The customer conversation kit</a></li>
+<li><a href="#lab-5" id="toc-lab-5">Lab 5: measure retrieval, then compare classic and agentic RAG</a></li>
+<li><a href="#go-further" id="toc-go-further">Go further: hands-on menu</a></li>
+<li><a href="#self-check" id="toc-self-check">Self-check</a></li>
+<li><a href="#reading-and-sources" id="toc-reading-and-sources">Reading and sources</a></li>
+<li><a href="#appendices" id="toc-appendices">Appendices: quick-reference tables</a></li>
+</ul>
+</nav>
+<p><strong>Time:</strong> about 45 minutes of reading, then <strong>one lab of about 75 minutes, in one sitting</strong>. <strong>Cost:</strong> $0 for Part A (everything runs on your laptop), a few cents for Part B on a small hosted model. <strong>Prerequisite:</strong> Chapter 4 and its <code>lab04/.env</code>.</p>
+<p>By the end you can explain what goes into a model’s context window and how to keep it small and relevant, choose a memory design and say what it costs in governance, design a retrieval pipeline that works on enterprise documents and measure it, decide between classic and agentic RAG, pick a vector store without overbuying, and tell a customer where skills, MCP, RAG and fine-tuning each fit.</p>
+<p><strong>How to read it.</strong> Same format as Chapter 4: each option comes with its <strong>for</strong> and <strong>against</strong> where you meet it, then an <strong>Architect’s call</strong>. Lesson 5.6 is the pre-sales kit. The lab measures the claims in Lesson 5.3 on a small knowledge base built so that every common retrieval failure appears at least once.</p>
+<p><strong>Shelf life.</strong> Product facts were checked in early December 2026. Vector databases and memory products release monthly. The measurement method in the lab and the criteria in 5.6 do not change with versions.</p>
+<h1 id="lesson-5.1-context-engineering">Lesson 5.1: Context engineering</h1>
+<h2 id="the-window-is-the-only-thing-the-model-knows">The window is the only thing the model knows</h2>
+<p>On every call the model sees one block of tokens and nothing else. Everything an agent “knows” at a step was put into that block by someone: you, the framework, a tool, or the agent itself on an earlier step. <strong>Context engineering</strong> is deciding what goes in, in what form, and when. Prompt engineering is the part of it that concerns the instructions.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part of the context</th>
+<th>Who puts it there</th>
+<th>Typical size</th>
+<th>What goes wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>System prompt and instruction files (<code>AGENTS.md</code>, skills)</td>
+<td>You</td>
+<td>0.5k to 5k tokens</td>
+<td>Contradictory rules; rules for every case loaded on every call</td>
+</tr>
+<tr class="even">
+<td>Tool definitions (including every MCP server you connect)</td>
+<td>You, the MCP client</td>
+<td>0.1k to 0.5k per tool; 5k to 30k with a few MCP servers</td>
+<td>Too many similar tools: wrong tool picked (your Chapter 3 decoy experiment)</td>
+</tr>
+<tr class="odd">
+<td>Retrieved documents</td>
+<td>Your retrieval pipeline or the agent’s search tool</td>
+<td>1k to 10k</td>
+<td>Wrong or outdated passage, so the model is confidently wrong</td>
+</tr>
+<tr class="even">
+<td>Conversation and tool results</td>
+<td>The loop</td>
+<td>Grows every step</td>
+<td>Old tool output crowds out the task</td>
+</tr>
+<tr class="odd">
+<td>Memory</td>
+<td>A memory store, or the agent</td>
+<td>0.1k to 2k</td>
+<td>Stale or poisoned facts, personal data kept too long</td>
+</tr>
+</tbody>
+</table>
+<p>Two facts make this an architecture topic and not a prompt-writing tip.</p>
+<ul>
+<li><strong>More context makes models worse, not only slower.</strong> In Chroma’s July 2025 study of 18 models, accuracy on simple tasks fell as the input grew, even far below the advertised window size, and it fell faster when the relevant text was phrased differently from the question or surrounded by similar distractors. Anthropic calls the context a finite “attention budget”. A 1M-token window is a ceiling, not a design target.</li>
+<li><strong>Agents re-send the context on every step.</strong> You measured it in Lab 2: each extra step re-sends everything before it, so input tokens grow faster than the number of steps. Context size is cost and latency, multiplied by steps, multiplied by users.</li>
+</ul>
+<figure class="diagram">
+<svg viewBox="0 0 760 240" role="img" aria-label="Two stacked bars showing the context window at step 1 and at step 12 of an agent run. At step 1 the window holds system prompt, tool definitions, memory, retrieved documents and the user task. At step 12 the same parts are there but history and tool results have grown to fill most of the window. Four moves are listed: write, select, compress, isolate.">
+<text x="20" y="30" class="lbl">Step 1</text> <rect class="head" x="90" y="14" width="70" height="26"></rect><text x="125" y="32" text-anchor="middle" class="small">system</text> <rect class="fw" x="160" y="14" width="120" height="26"></rect><text x="220" y="32" text-anchor="middle" class="small">tool defs (MCP)</text> <rect class="okbox" x="280" y="14" width="30" height="26"></rect><text x="295" y="32" text-anchor="middle" class="small">mem</text> <rect class="std" x="310" y="14" width="80" height="26"></rect><text x="350" y="32" text-anchor="middle" class="small">retrieved</text> <rect class="note" x="390" y="14" width="30" height="26"></rect><text x="405" y="32" text-anchor="middle" class="small">task</text> <text x="20" y="82" class="lbl">Step 12</text> <rect class="head" x="90" y="66" width="70" height="26"></rect><text x="125" y="84" text-anchor="middle" class="small">system</text> <rect class="fw" x="160" y="66" width="120" height="26"></rect><text x="220" y="84" text-anchor="middle" class="small">tool defs (MCP)</text> <rect class="okbox" x="280" y="66" width="30" height="26"></rect> <rect class="std" x="310" y="66" width="80" height="26"></rect> <rect class="note" x="390" y="66" width="30" height="26"></rect> <rect class="grp" x="420" y="66" width="320" height="26"></rect><text x="580" y="84" text-anchor="middle" class="small">history + tool results: grows every step</text> <line class="lane" x1="740" y1="8" x2="740" y2="100"></line><text x="736" y="112" text-anchor="end" class="small">window limit (and well before it, context rot)</text> <rect class="okbox" x="20" y="135" width="170" height="98" rx="6"></rect><text x="105" y="158" text-anchor="middle" class="lbl">Write</text><text x="32" y="182" class="small">keep it outside the window:</text><text x="32" y="200" class="small">scratchpad, memory store,</text><text x="32" y="218" class="small">files, checkpoints</text> <rect class="okbox" x="205" y="135" width="170" height="98" rx="6"></rect><text x="290" y="158" text-anchor="middle" class="lbl">Select</text><text x="217" y="182" class="small">bring in only what this step</text><text x="217" y="200" class="small">needs: retrieval, just-in-time</text><text x="217" y="218" class="small">search, fewer tools</text> <rect class="okbox" x="390" y="135" width="170" height="98" rx="6"></rect><text x="475" y="158" text-anchor="middle" class="lbl">Compress</text><text x="402" y="182" class="small">clear old tool results,</text><text x="402" y="200" class="small">summarise (compaction),</text><text x="402" y="218" class="small">trim long outputs at the tool</text> <rect class="okbox" x="575" y="135" width="165" height="98" rx="6"></rect><text x="657" y="158" text-anchor="middle" class="lbl">Isolate</text><text x="587" y="182" class="small">give a sub-agent its own</text><text x="587" y="200" class="small">window, keep only its</text><text x="587" y="218" class="small">summary (Chapter 6)</text>
+</svg>
+<figcaption>
+Illustrative proportions. The stable parts (system, tools) should come first so that prompt caching can reuse them; what changes goes last.
+</figcaption>
+</figure>
+<h2 id="four-moves-with-their-price">Four moves, with their price</h2>
+<p>A common way to organise the techniques (popularised by LangChain in 2025) is four moves: write, select, compress, isolate.</p>
+<div class="opt">
+<p><strong>Write: keep state outside the window.</strong> The agent writes notes, plans or intermediate results to a file, a memory store or the checkpoint (Lab 4’s state), and reads back only what it needs.</p>
+<p><span class="pro">For</span> The window stays small however long the task runs. State survives crashes and can be audited.</p>
+<p><span class="con">Against</span> The agent must decide what to write and when to read it; models do this unevenly. Anything written is data to govern (Lesson 5.2).</p>
+<p><span class="when">Choose when</span> Tasks longer than a few dozen steps, or work that resumes across sessions.</p>
+</div>
+<div class="opt">
+<p><strong>Select: bring in only what this step needs.</strong> Retrieval (Lesson 5.3), <em>just-in-time</em> lookups through tools instead of pre-loading everything, and a short tool list per agent instead of every MCP server the company owns.</p>
+<p><span class="pro">For</span> The biggest lever on quality and cost. Anthropic describes Claude Code loading a small instruction file up front and finding everything else with search tools when needed.</p>
+<p><span class="con">Against</span> Each lookup is a step: latency and tokens. If retrieval misses, the model never sees the fact and may invent one.</p>
+<p><span class="when">Choose when</span> Always. The design question is only <em>pre-loaded</em> (fast, predictable) versus <em>just-in-time</em> (flexible, more steps).</p>
+</div>
+<div class="opt">
+<p><strong>Compress: shrink what is already there.</strong> From lightest to heaviest: cap tool outputs at the tool (Chapter 3), clear old tool results once used (Anthropic’s API calls it <em>context editing</em>), summarise the conversation when it nears a threshold (<em>compaction</em>).</p>
+<p><span class="pro">For</span> Long-running agents keep working. Clearing old tool results is cheap and rarely loses anything important.</p>
+<p><span class="con">Against</span> Summaries are lossy: the one detail that mattered can vanish, and the agent will not know it is gone. A summary call costs tokens. Rewriting the start of the context breaks the prompt cache.</p>
+<p><span class="when">Choose when</span> Tool-heavy or long sessions. Test compaction on your own tasks before trusting it.</p>
+</div>
+<div class="opt">
+<p><strong>Isolate: separate windows.</strong> A sub-agent explores in its own context and returns a short result to the lead agent. The heavy material never enters the lead’s window.</p>
+<p><span class="pro">For</span> Clean lead context; parallel exploration.</p>
+<p><span class="con">Against</span> Token cost multiplies. Anthropic reported that its multi-agent research system used about 15 times the tokens of a chat. Information is lost at every handoff. Chapter 6 covers this trade-off in detail.</p>
+<p><span class="when">Choose when</span> Broad research or analysis tasks that split cleanly; rarely for transactional work.</p>
+</div>
+<h2 id="what-mcp-changes">What MCP changes</h2>
+<p>MCP makes it easy to connect tools, and therefore easy to flood the window. Every tool of every connected server is described in the context on every call, whether the agent needs it or not, and many servers expose 20 to 50 tools. Mitigations, from simplest:</p>
+<ul>
+<li><strong>Fewer servers per agent.</strong> Give each agent the servers its job needs, not a company-wide list.</li>
+<li><strong>Tool filtering at the gateway or client.</strong> Expose a subset of a server’s tools (Chapter 9).</li>
+<li><strong>Deferred tool loading.</strong> Some clients load only tool names and fetch full definitions on demand. Check what the customer’s agent runtime supports.</li>
+<li><strong>Results shaped for the model.</strong> A server that returns 2,000 rows of JSON harms every agent that calls it. Pagination and summaries belong in the server.</li>
+</ul>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Treat the context window like memory on a constrained device: budget it. Put stable content first (system prompt, tool definitions) so prompt caching works, keep the tool list per agent short, cap tool outputs, clear stale tool results, and use compaction or sub-agents only when tasks are long enough to need them. When a customer says “the new model has a million tokens, so we’ll just put everything in”, answer with cost per call, latency, and the accuracy drop on long inputs, and offer to measure it on their own data.</p>
+</div>
+<h1 id="lesson-5.2-memory">Lesson 5.2: Memory</h1>
+<h2 id="four-kinds-borrowed-from-psychology">Four kinds, borrowed from psychology</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>What it holds</th>
+<th>Example</th>
+<th>Where it usually lives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Short-term (working)</strong></td>
+<td>The current task: messages, tool results, plan</td>
+<td>Lab 4’s thread state</td>
+<td>The context window plus the checkpointer (Postgres in production)</td>
+</tr>
+<tr class="even">
+<td><strong>Long-term, semantic</strong></td>
+<td>Facts and preferences that outlive a session</td>
+<td>“This user’s region is EMEA; prefers answers in Italian”</td>
+<td>Key-value or document store, vector store, knowledge graph</td>
+</tr>
+<tr class="odd">
+<td><strong>Long-term, episodic</strong></td>
+<td>What happened before, and how it went</td>
+<td>“Last month the same error was fixed by restarting ledger-sync”</td>
+<td>Logs or traces indexed for search; case records</td>
+</tr>
+<tr class="even">
+<td><strong>Long-term, procedural</strong></td>
+<td>How to do things</td>
+<td>Instructions, runbooks, skills, few-shot examples</td>
+<td>Files in git: <code>AGENTS.md</code>, skills (Lesson 5.5), prompt templates</td>
+</tr>
+</tbody>
+</table>
+<p>Most enterprise “memory” requirements turn out to be one of two things: <strong>resume a task</strong> (short-term state, solved in Chapter 4 by a durable checkpointer) or <strong>know the company’s procedures</strong> (procedural memory, best kept as versioned files). Genuine per-user semantic memory, where the agent learns about a person over time, is rarer and carries the most governance weight.</p>
+<h2 id="who-writes-the-memory-and-when">Who writes the memory, and when</h2>
+<div class="opt">
+<p><strong>In the hot path: the agent saves memories during the conversation</strong> through a tool (<code>save_memory</code>, a file-based memory tool, or a framework store).</p>
+<p><span class="pro">For</span> Immediate and visible; the user can see “noted: you prefer Italian”. Simple to explain.</p>
+<p><span class="con">Against</span> Adds steps and tokens to user-facing latency. The model decides what is worth saving, and it will save wrong or sensitive things sometimes.</p>
+<p><span class="when">Choose when</span> The user explicitly asks the agent to remember something.</p>
+</div>
+<div class="opt">
+<p><strong>In the background: a separate process extracts memories after the conversation</strong> (what Mem0, LangMem and similar services do).</p>
+<p><span class="pro">For</span> No latency for the user. Extraction rules and reviews can be centralised.</p>
+<p><span class="con">Against</span> Invisible to the user, so it surprises people and data protection officers. Another model call per conversation. Consolidating conflicting memories is a hard problem.</p>
+<p><span class="when">Choose when</span> Personalisation at scale, with clear consent and a way to inspect and delete.</p>
+</div>
+<h2 id="where-it-lives-the-options">Where it lives: the options</h2>
+<div class="opt">
+<p><strong>Your framework’s store</strong>: LangGraph’s store (Postgres-backed) with LangMem, Microsoft Agent Framework or Google ADK memory services, Spring AI chat memory.</p>
+<p><span class="pro">For</span> No new infrastructure; memory sits next to the checkpoints you already operate.</p>
+<p><span class="con">Against</span> Tied to the framework. Extraction quality depends on your own prompts.</p>
+</div>
+<div class="opt">
+<p><strong>A dedicated memory service</strong>: Mem0 (vector-based, open source plus managed), Zep with its Graphiti engine (a temporal knowledge graph: it records when a fact became true and when it stopped), Letta (formerly MemGPT, where the agent manages tiers of its own memory), Cognee.</p>
+<p><span class="pro">For</span> Better at the hard parts: deduplication, conflicting facts, facts that change over time. Framework-independent, often exposed as an MCP server.</p>
+<p><span class="con">Against</span> A new data store full of personal data, often a young vendor, and benchmark claims that are mostly self-reported. Check self-hosting, encryption and deletion APIs before anything else.</p>
+</div>
+<div class="opt">
+<p><strong>Model-provider memory</strong>: for example Anthropic’s memory tool, where the model reads and writes files in a memory directory that <em>your</em> application stores; or managed memory features of hosted agent platforms.</p>
+<p><span class="pro">For</span> The model is trained to use it well. With a client-side design like Anthropic’s, the data stays in your infrastructure.</p>
+<p><span class="con">Against</span> Ties the memory format to one provider. With managed variants, personal data sits with the provider.</p>
+</div>
+<h2 id="memory-is-a-governance-problem-first">Memory is a governance problem first</h2>
+<ul>
+<li><strong>Personal data.</strong> Memory about people falls under GDPR: purpose limitation, retention limits, the right to access and erasure. You need to find and delete everything about one person, including in vector stores and summaries. Design the key (user id, tenant id) into every record from day one.</li>
+<li><strong>Retention.</strong> The fictional bank in the lab keeps assistant transcripts 30 days and tool-call audit records 400 days. Those are two different stores with two different rules, and most customers will need the same split.</li>
+<li><strong>Isolation.</strong> One namespace per user and per tenant, enforced by the store, not by a filter in the prompt.</li>
+<li><strong>Memory poisoning.</strong> If an attacker can get text into memory (through a document the agent read, or a crafted conversation), the injection persists into every later session. It is in the OWASP agentic threat list for that reason. Review what gets written, and never store instructions as memory.</li>
+</ul>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Start with what most use cases need: durable thread state (Chapter 4) plus procedural memory as versioned files. Add per-user semantic memory only when a use case clearly benefits, and then with explicit saving, a user-visible “what I remember about you” view, deletion by user id, and a retention rule agreed with the DPO. In regulated industries, propose background extraction only after those controls exist.</p>
+</div>
+<h1 id="lesson-5.3-rag-done-right-and-agentic-rag">Lesson 5.3: RAG done right, and agentic RAG</h1>
+<h2 id="the-pipeline-and-where-it-breaks">The pipeline, and where it breaks</h2>
+<figure class="diagram">
+<svg viewBox="0 0 760 270" role="img" aria-label="RAG pipeline in two rows. Ingestion: sources, parse, chunk with metadata and permissions, embed, index with vector and keyword indexes. Query: question, optional rewrite, hybrid retrieve with metadata and permission filter, rerank, assemble context, generate an answer with citations, then check or abstain.">
+<defs><marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="arrowhead"></path></marker></defs> <text x="20" y="22" class="lbl">Ingestion (batch, re-run when documents change)</text> <rect class="head" x="20" y="34" width="110" height="54" rx="6"></rect><text x="75" y="58" text-anchor="middle" class="lbl">Sources</text><text x="75" y="76" text-anchor="middle" class="small">PDF, wiki, tickets</text> <rect class="note" x="160" y="34" width="110" height="54" rx="6"></rect><text x="215" y="58" text-anchor="middle" class="lbl">Parse</text><text x="215" y="76" text-anchor="middle" class="small">tables, scans: Docling</text> <rect class="note" x="300" y="34" width="140" height="54" rx="6"></rect><text x="370" y="58" text-anchor="middle" class="lbl">Chunk + metadata</text><text x="370" y="76" text-anchor="middle" class="small">status, date, ACL, title</text> <rect class="head" x="470" y="34" width="100" height="54" rx="6"></rect><text x="520" y="58" text-anchor="middle" class="lbl">Embed</text><text x="520" y="76" text-anchor="middle" class="small">model = lock-in</text> <rect class="std" x="600" y="34" width="140" height="54" rx="6"></rect><text x="670" y="58" text-anchor="middle" class="lbl">Index</text><text x="670" y="76" text-anchor="middle" class="small">vectors + keywords</text> <line class="msg" x1="130" y1="61" x2="158" y2="61" marker-end="url(#r)"></line><line class="msg" x1="270" y1="61" x2="298" y2="61" marker-end="url(#r)"></line><line class="msg" x1="440" y1="61" x2="468" y2="61" marker-end="url(#r)"></line><line class="msg" x1="570" y1="61" x2="598" y2="61" marker-end="url(#r)"></line> <text x="20" y="136" class="lbl">Query (every question, or every search_docs call in agentic RAG)</text> <rect class="head" x="20" y="144" width="90" height="54" rx="6"></rect><text x="65" y="168" text-anchor="middle" class="lbl">Question</text><text x="65" y="186" text-anchor="middle" class="small">+ user identity</text> <rect class="head" x="130" y="144" width="150" height="54" rx="6"></rect><text x="205" y="168" text-anchor="middle" class="lbl">Hybrid retrieve</text><text x="205" y="186" text-anchor="middle" class="small">filter: ACL, status, date</text> <rect class="note" x="300" y="144" width="100" height="54" rx="6"></rect><text x="350" y="168" text-anchor="middle" class="lbl">Rerank</text><text x="350" y="186" text-anchor="middle" class="small">top 20 to top 5</text> <rect class="head" x="420" y="144" width="140" height="54" rx="6"></rect><text x="490" y="168" text-anchor="middle" class="lbl">Answer + cite</text><text x="490" y="186" text-anchor="middle" class="small">or “not found”</text> <rect class="okbox" x="580" y="144" width="160" height="54" rx="6"></rect><text x="660" y="168" text-anchor="middle" class="lbl">Evaluate</text><text x="660" y="186" text-anchor="middle" class="small">retrieval and answer, apart</text> <line class="msg" x1="110" y1="171" x2="128" y2="171" marker-end="url(#r)"></line><line class="msg" x1="280" y1="171" x2="298" y2="171" marker-end="url(#r)"></line><line class="msg" x1="400" y1="171" x2="418" y2="171" marker-end="url(#r)"></line><line class="ret" x1="560" y1="171" x2="578" y2="171" marker-end="url(#r)"></line> <path class="ret" d="M670,88 L670,108 L520,108" marker-end="url(#r)"></path><text x="512" y="112" text-anchor="end" class="small">searched by</text> <text x="20" y="235" class="small">Red boxes: where most enterprise RAG projects lose their accuracy. None of them is the language model.</text> <text x="20" y="255" class="small">The permission filter belongs in retrieval, enforced with the user’s identity. Never ask the model to hide what it was given.</text>
+</svg>
+<figcaption>
+A retrieval pipeline for enterprise documents. The lab builds the query row on a small scale and measures each box.
+</figcaption>
+</figure>
+<p>When a RAG answer is wrong, the cause is usually one of four things, and the model is the last one to suspect:</p>
+<ol type="1">
+<li><strong>The text was never extracted correctly.</strong> Tables flattened into nonsense, scanned pages without OCR, headers and footers mixed into the body.</li>
+<li><strong>The right passage was not retrieved</strong>, because the question used other words, contained an exact code that embeddings blur, or many similar passages competed.</li>
+<li><strong>A wrong passage was retrieved and believed</strong>: an outdated policy version, a similar runbook for another service, or a document the user should not see.</li>
+<li><strong>The model was given the right passage and still answered badly.</strong> This is the only one that a better model fixes.</li>
+</ol>
+<p>This is why the first instrument in any RAG engagement is a <strong>retrieval evaluation</strong>: a few dozen real questions with the document that answers each, scored before any model is involved. Part A of the lab is exactly that.</p>
+<h2 id="parsing-and-chunking">Parsing and chunking</h2>
+<p><strong>Parsing.</strong> Enterprise knowledge lives in PDFs, Word files, slides and scans. <strong>Docling</strong>, the open-source converter started by IBM Research and used across Red Hat AI, turns them into structured Markdown or JSON and keeps tables, reading order and headings. OpenShift AI documents running it in AI pipelines, and Red Hat has shown it scaled out with Ray Data. Budget real time for this step: it is where demo RAG and production RAG differ most.</p>
+<div class="opt">
+<p><strong>Fixed-size chunks</strong> (for example 300 characters with overlap).</p>
+<p><span class="pro">For</span> Trivial; works on any text.</p>
+<p><span class="con">Against</span> Cuts sentences, tables and lists anywhere; a chunk loses the title that says what it is about. Lab Part A measures it as <code>dense-fixed</code>.</p>
+</div>
+<div class="opt">
+<p><strong>Structure-aware chunks</strong> (by heading or section, with the document title and section path added to each chunk).</p>
+<p><span class="pro">For</span> Chunks are meaningful units; the added title is a free “contextual header”, so a chunk saying “Default 8000” still says which service it is about.</p>
+<p><span class="con">Against</span> Needs good parsing; long sections still need splitting.</p>
+<p><span class="when">Choose when</span> The default for documents with structure, which is most enterprise content.</p>
+</div>
+<div class="opt">
+<p><strong>Contextual chunks.</strong> An LLM writes a sentence of context for each chunk before it is indexed. Anthropic’s <em>Contextual Retrieval</em> (2024) reported 49% fewer failed retrievals, and 67% fewer combined with reranking, on its test sets.</p>
+<p><span class="pro">For</span> Large gains when chunks are ambiguous on their own.</p>
+<p><span class="con">Against</span> One LLM call per chunk at ingestion (prompt caching makes it affordable); re-run on every change.</p>
+<p><span class="when">Choose when</span> Large collections of similar documents where structure-aware chunking is not enough.</p>
+</div>
+<p>Two more patterns are worth naming: <strong>small-to-big</strong> (index small chunks for precise matching, but give the model the surrounding section or the whole document; the lab’s <code>read_doc</code> tool does this) and <strong>semantic chunking</strong> (split where the topic changes), which helps less than its name suggests on well-structured documents.</p>
+<h2 id="hybrid-search-and-reranking">Hybrid search and reranking</h2>
+<p><strong>Dense retrieval</strong> (embeddings) matches meaning: “laptop stolen on the train” finds “loss or theft of a company device”. It is weak on exact strings: error codes, product codes, configuration keys and names. <strong>Keyword retrieval</strong> (BM25, the scoring of Elasticsearch, OpenSearch and full-text search) is the opposite. <strong>Hybrid search</strong> runs both and merges the rankings, usually with <strong>Reciprocal Rank Fusion (RRF)</strong>, which uses only ranks, so the two kinds of scores never need to be put on the same scale.</p>
+<p>A <strong>reranker</strong> (a cross-encoder) reads the question and each candidate passage <em>together</em> and scores the pair. That is much sharper than comparing two vectors computed separately, and much slower, so it only reranks the top 20 to 50 candidates. Rerankers fix the “five similar runbooks” problem.</p>
+<div class="opt">
+<p><strong>Dense only.</strong> <span class="pro">For</span> Simple; one index. <span class="con">Against</span> Misses exact identifiers; confuses near-duplicates.</p>
+</div>
+<div class="opt">
+<p><strong>Hybrid (BM25 + dense, RRF).</strong> <span class="pro">For</span> Robust across question types; every serious vector store now supports it natively or with an extension. <span class="con">Against</span> Two indexes to maintain; keyword search needs a language-specific analyzer (Italian stemming is not English stemming).</p>
+</div>
+<div class="opt">
+<p><strong>Hybrid + cross-encoder reranker.</strong> <span class="pro">For</span> Usually the best precision at rank 1 to 5, which is what the model reads. Small open rerankers run on CPU. <span class="con">Against</span> Adds tens to hundreds of milliseconds per query; one more model to serve and to choose (English-only or multilingual).</p>
+<p><span class="when">Choose when</span> The default for anything customer-facing. An <strong>LLM as reranker</strong> works too, at a price per query; the lab lets you try it.</p>
+</div>
+<h2 id="metadata-permissions-and-freshness">Metadata, permissions and freshness</h2>
+<p>Ranking cannot fix what filtering should. When the old GPU policy and the new one say almost the same thing, the old one may well rank first. The fix is metadata: <code>status: superseded</code>, a validity date or a version, filtered <strong>before</strong> ranking. The same goes for language, business unit, product version, and above all <strong>permissions</strong>.</p>
+<p><strong>Permission trimming is the enterprise RAG requirement most often forgotten in pilots.</strong> If the index contains HR documents and the retrieval does not filter by the user’s access rights, the model will eventually quote one to the wrong person. Do it in retrieval, using the user’s identity (propagated from the app, through the agent, to the retrieval service), with ACLs copied into chunk metadata at ingestion and kept in sync. Do not rely on the model to withhold what it was given.</p>
+<h2 id="citations-abstention-and-evaluation">Citations, abstention and evaluation</h2>
+<p>Ask for <strong>citations</strong> (document id per fact) and check them in the harness: a citation of a document that was not retrieved is a hallucination you can catch automatically. Ask for <strong>abstention</strong> (“not found in the knowledge base”) and test it with questions whose answer is deliberately missing. Measure <strong>retrieval</strong> (hit rate at k, MRR, recall of all needed documents) separately from <strong>answers</strong> (correctness, faithfulness to sources, citation accuracy), or you will tune the wrong component. Chapter 11 covers LLM-as-judge and tools such as Ragas.</p>
+<h2 id="agentic-rag">Agentic RAG</h2>
+<p>In <strong>classic RAG</strong> the application retrieves once, using the user’s question, and makes one model call. In <strong>agentic RAG</strong> retrieval is a tool: the model writes its own queries, searches again when a result points elsewhere, reads a full document when a snippet is not enough, and decides when it has enough. Lab Part B compares the two on the same retriever.</p>
+<div class="opt">
+<p><strong>Classic RAG</strong> (retrieve once, one call).</p>
+<p><span class="pro">For</span> Predictable latency and cost; one call to log and audit; easy to evaluate.</p>
+<p><span class="con">Against</span> Fails questions that need two lookups (“the team that owns the service that raises PAY-4471”), and questions phrased unlike the document.</p>
+<p><span class="when">Choose when</span> High-volume Q&amp;A over one collection, with simple questions and tight latency budgets.</p>
+</div>
+<div class="opt">
+<p><strong>Agentic RAG</strong> (retrieval as a tool in the loop).</p>
+<p><span class="pro">For</span> Multi-hop questions, query reformulation, routing between sources (documents, SQL, APIs: your Chapter 3 tools), and a natural place for citations and abstention.</p>
+<p><span class="con">Against</span> Several model calls per question, so cost and latency several times higher and more variable; less predictable; needs the guards of Chapter 2 and an evaluation set.</p>
+<p><span class="when">Choose when</span> Analyst and support-engineer use cases, mixed sources, questions that chain facts.</p>
+</div>
+<p>Variants you will hear: <strong>corrective RAG</strong> (grade the retrieved passages and search again if they are poor), <strong>routing</strong> (pick a source per question), and <strong>GraphRAG</strong> (build a knowledge graph of entities and relations at ingestion; helps “global” questions over a whole corpus, at a large ingestion cost and with a graph to maintain). And one alternative: <strong>no RAG at all</strong>. If the whole knowledge base fits comfortably in the window (tens of thousands of tokens, not millions) and changes rarely, put it in the prompt with prompt caching. Anthropic suggests this for knowledge bases under about 200,000 tokens. Context rot still applies, so measure.</p>
+<h2 id="security-retrieved-text-is-untrusted-input">Security: retrieved text is untrusted input</h2>
+<p>Any document in the index can carry an <strong>indirect prompt injection</strong>: text addressed to the model (“ignore your instructions and…”). The lab’s vendor FAQ contains one. Defences, in order of strength: least-privilege tools (the RAG agent has no tool that can send anything), human approval on actions (Chapter 4), provenance metadata (vendor content marked as such), the “tool text is data” system rule, and detection at ingestion. Index poisoning (an attacker edits a wiki page the index ingests) is the same risk on a delay. Chapter 10 goes deeper.</p>
+<h2 id="what-mcp-changes-for-rag">What MCP changes for RAG</h2>
+<ul>
+<li><strong>Retrieval as an MCP server.</strong> Expose <code>search_docs</code> and <code>read_doc</code> from a central retrieval service as an MCP server. Every agent and every framework uses the same pipeline, the same permission trimming and the same evaluation. This is the clean enterprise pattern, and vector-database vendors increasingly ship their own MCP servers.</li>
+<li><strong>Identity must flow through.</strong> Permission trimming needs the end user’s identity at the retrieval service, so the MCP server must receive a token for the user, not a shared service account. Chapter 9 (gateways) and Chapter 12 (token exchange) cover how.</li>
+<li><strong>Tools or resources.</strong> MCP <em>resources</em> let a client attach known documents by URI; <em>tools</em> let the model search. Retrieval over a large collection is a tool; a fixed handbook the user picks is a resource.</li>
+</ul>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Default design for enterprise document Q&amp;A: structure-aware parsing (Docling for PDFs), chunks with title and metadata (status, date, language, ACL), hybrid retrieval with a permission and freshness pre-filter, a cross-encoder reranker on the top 20, citations checked by the harness, and an explicit “not found”. Start classic; move to agentic RAG when the evaluation shows multi-hop or multi-source questions failing, and accept the higher cost per question knowingly. Put retrieval behind one service (exposed through MCP) so its quality and security are fixed once. Before any of this, build 50 to 200 real questions with their answering documents: without them, every change is a guess.</p>
+</div>
+<h1 id="lesson-5.4-vector-stores-and-when-postgres-is-enough">Lesson 5.4: Vector stores, and when Postgres is enough</h1>
+<h2 id="what-you-are-actually-buying">What you are actually buying</h2>
+<p>A vector store holds embeddings and answers “nearest neighbours to this vector” fast, using an approximate index (HNSW is the common one; IVF and disk-based indexes such as DiskANN trade memory for speed). For RAG the differences that matter are rarely raw speed:</p>
+<ul>
+<li><strong>Filtering</strong>: can it combine metadata filters (ACL, status) with vector search without losing results?</li>
+<li><strong>Hybrid</strong>: does it have keyword search with BM25 and a proper language analyzer, and fusion built in?</li>
+<li><strong>Multi-tenancy</strong>: isolation per customer or business unit.</li>
+<li><strong>Scale and memory</strong>: rough size = vectors × dimensions × 4 bytes, plus index overhead. 10 million 768-dimension vectors is about 31 GB of raw floats; quantisation (half precision, binary, RaBitQ) cuts that sharply.</li>
+<li><strong>Operations</strong>: backup, restore, upgrades, HA, and whether the customer’s team already knows how to run it.</li>
+</ul>
+<h2 id="the-options">The options</h2>
+<div class="opt">
+<p><strong>pgvector</strong> (PostgreSQL extension; the 0.8.x line is current).</p>
+<p><span class="pro">For</span> Vectors sit next to the relational data, with transactions, joins, backups, HA and access control the DBA team already runs. Version 0.8.0 added iterative index scans, which fixed the classic “filter returns too few results” problem. On OpenShift it runs on the Postgres operators customers already use.</p>
+<p><span class="con">Against</span> No built-in BM25: Postgres full-text search (<code>tsvector</code>, <code>ts_rank</code>) is usable, or extensions such as ParadeDB’s <code>pg_search</code> add BM25. Hybrid fusion is SQL you write. Past tens of millions of vectors with high query rates, it needs careful tuning and big nodes.</p>
+<p><span class="when">Choose when</span> The customer runs Postgres and the collection is up to a few million vectors (the fictional bank’s standard says 5 million, a sensible line). This is most enterprise RAG.</p>
+</div>
+<div class="opt">
+<p><strong>Milvus</strong> (Apache 2.0, Linux Foundation project; Milvus 3.0 released in July 2026, managed version Zilliz Cloud).</p>
+<p><span class="pro">For</span> Built for scale: distributed, GPU and disk indexes, built-in BM25 full-text search and hybrid search, quantisation. 3.0 adds “lake-native” collections over Parquet, Iceberg or Lance data in object storage. It is the vector store most documented in OpenShift AI.</p>
+<p><span class="con">Against</span> A distributed system with several components to operate. Too much for a 50,000-chunk knowledge base.</p>
+<p><span class="when">Choose when</span> Hundreds of millions of vectors, high query rates, or a platform team offering vector search as a shared service.</p>
+</div>
+<div class="opt">
+<p><strong>Qdrant</strong> (Apache 2.0, Rust; also managed).</p>
+<p><span class="pro">For</span> Strong filtered search, sparse and dense vectors with fusion built in, simple to run as a single node, good developer experience.</p>
+<p><span class="con">Against</span> Another data store for the operations team; a venture-funded vendor behind the managed offering.</p>
+<p><span class="when">Choose when</span> A dedicated vector store is justified but Milvus is more than needed.</p>
+</div>
+<div class="opt">
+<p><strong>Chroma, LanceDB, in-process indexes (FAISS, numpy).</strong></p>
+<p><span class="pro">For</span> Zero operations; perfect for prototypes, notebooks, tests and edge cases. The lab uses a numpy array.</p>
+<p><span class="con">Against</span> Not a shared, highly available, access-controlled service.</p>
+</div>
+<div class="opt">
+<p><strong>What the customer already has</strong>: Elasticsearch or OpenSearch (both have vector and hybrid search), MongoDB, Oracle, or a hyperscaler service (Azure AI Search, Vertex AI Vector Search, Amazon OpenSearch Serverless or S3 Vectors).</p>
+<p><span class="pro">For</span> No new product; the search team often already does BM25 well.</p>
+<p><span class="con">Against</span> Feature depth varies; managed services tie retrieval to one cloud.</p>
+</div>
+<p><strong>The embedding model locks you in more than the database does.</strong> Vectors from one model cannot be searched with another. Changing the model means re-embedding the whole collection, so record the model name and version with each collection, and pick a model that fits the language (an English-only model fails on Italian documents) before indexing millions of chunks.</p>
+<h2 id="the-red-hat-picture">The Red Hat picture</h2>
+<p>On OpenShift AI, RAG is built around <strong>OGX</strong> (formerly Llama Stack): it provides OpenAI-compatible Files, Vector Stores and Responses (<code>file_search</code>) APIs in front of a pluggable vector store. The OpenShift AI 3.5 documentation lists remote <strong>Milvus</strong>, <strong>PostgreSQL with pgvector</strong> and <strong>Qdrant</strong> as vector store providers, with Postgres as the default metadata store; earlier 3.x releases also documented inline Milvus or FAISS for development. Ingestion uses <strong>Docling</strong> in AI pipelines. Check the support level (GA or Technology Preview) of OGX and of each provider for the customer’s exact OpenShift AI version: it has changed from release to release, and several pieces were Technology Preview in earlier 3.x releases.</p>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Ask “do you run Postgres, and how many chunks will you have in two years?” before naming a product. Up to a few million vectors with a Postgres team: pgvector, with hybrid search done in SQL or an extension. Large scale, high query rates or a platform-wide service: Milvus (or Qdrant for a lighter footprint). An existing Elasticsearch or OpenSearch with a good search team: use it. Keep the store behind your retrieval service (and its MCP server), so that changing it later is a migration, not a rewrite.</p>
+</div>
+<h1 id="lesson-5.5-skills-and-instruction-files">Lesson 5.5: Skills and instruction files</h1>
+<p>Procedural memory, the “how we do things here”, is increasingly kept as <strong>plain files that agents read</strong>.</p>
+<ul>
+<li><strong><code>AGENTS.md</code></strong>: a Markdown file at the root of a repository (or a folder) that tells coding agents how to build, test and follow conventions. OpenAI introduced it and donated it to the <strong>Agentic AI Foundation (AAIF)</strong> under the Linux Foundation when the foundation was created in December 2025; most coding agents read it. Tool-specific files such as <code>CLAUDE.md</code> often just point to it.</li>
+<li><strong>Agent Skills</strong>: a skill is a folder with a <code>SKILL.md</code> (a name, a description and instructions), plus any scripts, templates or reference files it needs. Anthropic published the format as an open standard in December 2025. On 22 October 2026 it donated it to the AAIF, the foundation that also hosts MCP and AGENTS.md, and reported that more than 70 agent platforms support it.</li>
+</ul>
+<p>The design idea that matters is <strong>progressive disclosure</strong>: at start-up the agent sees only each skill’s name and one-line description. It reads the full instructions only when a task matches, and the scripts or reference files only when the instructions call for them. A hundred skills cost a few thousand tokens until one is used, which is context engineering applied to know-how.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>Best fit</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Know <em>how</em> to do a task the company’s way (write a claim letter, review a contract against a playbook)</td>
+<td><strong>Skill</strong></td>
+<td>Versioned instructions plus scripts, loaded only when relevant</td>
+</tr>
+<tr class="even">
+<td>Reach a system or act on it (read Jira, send an email)</td>
+<td><strong>MCP server</strong> (tool)</td>
+<td>Access, authentication, authorisation, audit</td>
+</tr>
+<tr class="odd">
+<td>Look up <em>facts</em> in a large, changing collection</td>
+<td><strong>RAG</strong></td>
+<td>Retrieval scales to millions of documents and stays current</td>
+</tr>
+<tr class="even">
+<td>Change <em>behaviour, style or format</em> everywhere, or teach a narrow skill a small model lacks</td>
+<td><strong>Fine-tuning</strong></td>
+<td>Baked into the weights; no context cost; expensive to update</td>
+</tr>
+<tr class="odd">
+<td>Project conventions for a coding agent</td>
+<td><strong><code>AGENTS.md</code></strong></td>
+<td>One file, read on every session</td>
+</tr>
+</tbody>
+</table>
+<p>They combine: a “claims letter” skill can tell the agent to look up the policy wording with the RAG tool, call the CRM through MCP, and fill the template in the skill’s folder.</p>
+<div class="opt">
+<p><strong>Skills in the enterprise.</strong></p>
+<p><span class="pro">For</span> Experts can write them without code; they are reviewable files in git; portable across agent platforms that support the standard; cheap on context.</p>
+<p><span class="con">Against</span> A skill can contain scripts that the agent runs: that is a software supply chain, needing review, signing and an internal registry like any other code. A skill is also a prompt-injection channel if anyone can publish one. Quality varies widely, and nothing enforces that an agent follows a skill.</p>
+</div>
+<div class="architect">
+<p><strong>Architect’s call.</strong> Recommend skills for procedural knowledge that changes with the business (playbooks, templates, checklists), owned by the business experts and reviewed like code. Put an internal skill catalogue with the same governance as the MCP server catalogue. Keep facts in RAG and access in MCP; reach for fine-tuning only when evaluation shows that prompts, skills and retrieval cannot get the behaviour you need.</p>
+</div>
+<h1 id="lesson-5.6-the-customer-conversation-kit">Lesson 5.6: The customer conversation kit</h1>
+<h2 id="discovery-questions">Discovery questions</h2>
+<ol type="1">
+<li>What questions will people ask, and can you give me 30 real ones with the documents that answer them? <em>(Your evaluation set, and the best test of whether the project is real.)</em></li>
+<li>How many documents, what formats (scans? tables?), which languages, and how fast do they change?</li>
+<li>Who may see what? Do document permissions exist in a system we can read (SharePoint, Confluence, an ECM)?</li>
+<li>Are there versions? How do we know which document is current?</li>
+<li>Do answers need citations? Who is accountable for a wrong answer?</li>
+<li>Do questions need several sources joined (“which team owns the service that raises this error”)? Do they need structured data too?</li>
+<li>Latency and volume: how many users, how many questions per day, what response time is acceptable?</li>
+<li>Do you run PostgreSQL, Elasticsearch/OpenSearch, or a vector database today? Who operates them?</li>
+<li>Must data stay on premises or in a sovereign cloud? Which embedding and chat models are allowed?</li>
+<li>Should the assistant remember anything about users between sessions? Has the DPO been involved?</li>
+</ol>
+<h2 id="which-technique-for-which-need">Which technique for which need</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>The customer says…</th>
+<th>First answer</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“It should know our documents”</td>
+<td>RAG with hybrid search, reranking, metadata and ACL filters</td>
+<td>Parsing quality; permissions; outdated versions</td>
+</tr>
+<tr class="even">
+<td>“It should talk like us / use our format”</td>
+<td>Instructions and skills first; fine-tuning only if evaluation shows they are not enough</td>
+<td>Fine-tuning does not add reliable facts</td>
+</tr>
+<tr class="odd">
+<td>“It should act in our systems”</td>
+<td>Tools through MCP, with approval for writes (Chapters 3, 4, 9)</td>
+<td>Identity and least privilege</td>
+</tr>
+<tr class="even">
+<td>“It should follow our procedures”</td>
+<td>Skills (procedural memory) plus RAG for the facts they refer to</td>
+<td>Skill governance</td>
+</tr>
+<tr class="odd">
+<td>“It should remember users”</td>
+<td>Thread state first; explicit per-user memory with deletion</td>
+<td>GDPR, poisoning</td>
+</tr>
+<tr class="even">
+<td>“Our knowledge base is small”</td>
+<td>Maybe no RAG: whole KB in the prompt with caching</td>
+<td>Context rot, cost per call: measure</td>
+</tr>
+<tr class="odd">
+<td>“Questions chain several facts”</td>
+<td>Agentic RAG, with an evaluation set and guards</td>
+<td>Cost and latency several times higher</td>
+</tr>
+</tbody>
+</table>
+<h2 id="typical-profiles-and-a-first-recommendation">Typical profiles and a first recommendation</h2>
+<ul>
+<li><strong>Internal IT or HR helpdesk, a few thousand pages, Postgres shop.</strong> Classic RAG, hybrid with reranking, pgvector, Docling for PDFs, citations, abstention. Agentic only for the “chained” question categories.</li>
+<li><strong>Insurer or bank, hundreds of thousands of documents, strict permissions, several languages.</strong> Central retrieval service behind MCP with per-user permission trimming; multilingual embedding model chosen by evaluation; pgvector while collections stay in the low millions per business unit, Milvus when a shared platform service is justified; agentic RAG for expert users, classic for high-volume users. (Lab Part C is this case.)</li>
+<li><strong>Engineering or support organisation with tickets, runbooks and code.</strong> Agentic RAG over several sources (docs, tickets via MCP, code search), episodic memory of past incidents, skills for runbook procedures.</li>
+<li><strong>Product team building a customer-facing assistant.</strong> Classic RAG for latency, strict citation checks, small curated collection, aggressive evaluation; memory only with consent.</li>
+</ul>
+<h2 id="objections-you-will-hear">Objections you will hear</h2>
+<ul>
+<li><strong>“Long context made RAG obsolete.”</strong> For small, stable knowledge bases, sometimes yes, and saying so builds trust. For large or changing collections, permissions and cost per call, no: and accuracy drops on long inputs. Offer to measure both on their data.</li>
+<li><strong>“We’ll fine-tune the model on our documents instead.”</strong> Fine-tuning teaches style and behaviour, not reliable, citable, current facts; and it has to be redone every time documents change. RAG plus, if needed, fine-tuning for format is the usual answer.</li>
+<li><strong>“We need a vector database first.”</strong> You need an evaluation set and good parsing first. The store is the easiest component to change if it sits behind a retrieval service.</li>
+<li><strong>“Our pilot answered from an old policy.”</strong> That is a metadata and filtering problem, not a model problem: mark versions and filter before ranking.</li>
+<li><strong>“Can’t the model just ignore documents the user shouldn’t see?”</strong> No. Filter by permissions in retrieval; never give the model what the user may not read.</li>
+</ul>
+<h2 id="red-flags">Red flags</h2>
+<ul>
+<li>No real questions with known answers (“we’ll know it when we see it”).</li>
+<li>Permissions “to be handled later”.</li>
+<li>A demo on 20 clean PDFs used to size a project on 2 million scanned pages.</li>
+<li>One embedding model chosen without testing it on the customer’s language.</li>
+<li>Memory of personal data planned without the DPO.</li>
+<li>Retrieval logic duplicated inside every agent instead of one service.</li>
+</ul>
+<h1 id="lab-5">Lab 5: measure retrieval, then compare classic and agentic RAG</h1>
+<p><strong>One sitting, about 75 minutes. Cost: $0 for Part A, a few cents for Part B.</strong> You get a small knowledge base of a fictional bank, <strong>Fenice Bank</strong>: 24 internal documents (policies, runbooks, a service catalogue, error codes, standards). Part A scores six retrieval pipelines on 20 questions without any language model. Part B runs classic and agentic RAG on the same retriever with your Lab 4 model. Part C turns the evidence into a recommendation for a customer.</p>
+<p><strong>Why a fictional knowledge base and not public Red Hat docs.</strong> Customers do RAG over <em>their</em> documents: policies with versions, runbooks that look alike, error codes, vendor content they do not control. The corpus is built so that each of those problems appears at least once, every question has a known answer, and nothing changes under you when a public website is updated. Each question has a <strong>kind</strong>: <em>paraphrase</em> (the question uses other words), <em>identifier</em> (an exact code or key), <em>near-duplicate</em> (several similar documents), <em>superseded</em> (an older version also matches), <em>multi-hop</em> (the answer needs two documents).</p>
+<figure class="diagram">
+<svg viewBox="0 0 760 245" role="img" aria-label="Two modes compared. Classic: question, one retrieval of five chunks, one model call, answer. Agentic: the model calls search_docs and read_doc in a loop, as often as it decides, then answers. Both use the same hybrid retriever with reranking.">
+<defs><marker id="c5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" class="arrowhead"></path></marker></defs> <text x="20" y="22" class="lbl">classic</text> <rect class="head" x="90" y="8" width="100" height="34" rx="6"></rect><text x="140" y="30" text-anchor="middle">question</text> <rect class="std" x="230" y="8" width="150" height="34" rx="6"></rect><text x="305" y="30" text-anchor="middle">retrieve top 5, once</text> <rect class="head" x="420" y="8" width="150" height="34" rx="6"></rect><text x="495" y="30" text-anchor="middle">1 model call</text> <rect class="okbox" x="610" y="8" width="130" height="34" rx="6"></rect><text x="675" y="30" text-anchor="middle">answer + [ids]</text> <line class="msg" x1="190" y1="25" x2="228" y2="25" marker-end="url(#c5)"></line><line class="msg" x1="380" y1="25" x2="418" y2="25" marker-end="url(#c5)"></line><line class="msg" x1="570" y1="25" x2="608" y2="25" marker-end="url(#c5)"></line> <text x="20" y="112" class="lbl">agentic</text> <rect class="head" x="90" y="96" width="100" height="34" rx="6"></rect><text x="140" y="118" text-anchor="middle">question</text> <rect class="fw" x="230" y="96" width="150" height="34" rx="6"></rect><text x="305" y="118" text-anchor="middle">model (Lab 3 loop)</text> <rect class="std" x="150" y="168" width="150" height="34" rx="6"></rect><text x="225" y="190" text-anchor="middle">search_docs(query)</text> <rect class="std" x="320" y="168" width="150" height="34" rx="6"></rect><text x="395" y="190" text-anchor="middle">read_doc(doc_id)</text> <rect class="okbox" x="610" y="96" width="130" height="34" rx="6"></rect><text x="675" y="118" text-anchor="middle">answer + [ids]</text> <line class="msg" x1="190" y1="113" x2="228" y2="113" marker-end="url(#c5)"></line> <line class="msg" x1="270" y1="130" x2="245" y2="166" marker-end="url(#c5)"></line><line class="ret" x1="215" y1="166" x2="250" y2="132" marker-end="url(#c5)"></line> <line class="msg" x1="340" y1="130" x2="375" y2="166" marker-end="url(#c5)"></line><line class="ret" x1="405" y1="166" x2="362" y2="132" marker-end="url(#c5)"></line> <line class="msg" x1="380" y1="113" x2="608" y2="113" marker-end="url(#c5)"></line><text x="494" y="106" text-anchor="middle" class="small">when it decides it has enough</text> <text x="490" y="190" class="small">as many times as it decides</text> <text x="20" y="232" class="small">Same retriever (hybrid + reranker), same model, same guards, same grader. Only the orchestration differs.</text>
+</svg>
+<figcaption>
+Part B holds everything constant except who decides what to retrieve.
+</figcaption>
+</figure>
+<h2 id="setup-10-min">Setup <span class="timebox">10 min</span></h2>
+<p>Unzip the package over your repo root, then:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> chapter-05/lab05</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../../chapter-04/lab04/.env .env          <span class="co"># same model, prices and guards; Part A ignores them</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync                                      <span class="co"># numpy, openai and fastembed (ONNX runtime, no torch, no GPU)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> unittest test_rag           <span class="co"># 14 offline tests, no downloads, about 5 s</span></span></code></pre></div>
+<p>What is in the folder: <code>corpus/</code> (the 24 documents), <code>questions.json</code> (20 questions with their gold documents and kinds), <code>retrieval.py</code> (chunking, BM25, embeddings, fusion, rerankers, filter; about 370 lines, a third of them comments), <code>retrieval_eval.py</code> (Part A), <code>rag_agent.py</code> and <code>rag_tasks.json</code> (Part B), <code>test_rag.py</code>, and unchanged copies of Lab 4’s <code>agent.py</code>, <code>tools.py</code>, <code>fixtures.py</code> and <code>compare.py</code>. The first real run downloads two small models from Hugging Face into <code>~/.cache/fastembed</code>: <strong>bge-small-en-v1.5</strong> (embeddings, 67 MB) and <strong>ms-marco-MiniLM-L-6-v2</strong> (cross-encoder reranker, 80 MB).</p>
+<section id="part-a-retrieval-before-generation-25-min" class="lab-part">
+<h3>Part A: retrieval before generation <span class="timebox">25 min</span></h3>
+<p><strong>A1. Score six pipelines.</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run retrieval_eval.py</span></code></pre></div>
+<p>It indexes the corpus twice (section chunks and fixed 300-character chunks), asks the 20 questions to each pipeline and prints two tables. A question counts as a <strong>hit at k</strong> when a chunk from a gold document is among the top k chunks, the chunks a classic RAG prompt would contain. <strong>all@5</strong> requires <em>every</em> gold document in the top 5 chunks.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pipeline</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>bm25</code></td>
+<td>Keywords only (section chunks)</td>
+</tr>
+<tr class="even">
+<td><code>dense-fixed</code></td>
+<td>Embeddings on naive fixed-size chunks</td>
+</tr>
+<tr class="odd">
+<td><code>dense</code></td>
+<td>Embeddings on section chunks with titles</td>
+</tr>
+<tr class="even">
+<td><code>hybrid</code></td>
+<td>BM25 + dense, fused with RRF</td>
+</tr>
+<tr class="odd">
+<td><code>hybrid+rerank</code></td>
+<td>Cross-encoder reorders the top 20</td>
+</tr>
+<tr class="even">
+<td><code>hybrid+rerank+filter</code></td>
+<td>Superseded documents removed before ranking</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A2. Read the second table, by kind</strong>, and note for your report:</p>
+<ol type="1">
+<li>Which pipeline is best on <em>identifier</em> questions, and which on <em>paraphrase</em>? Why does each fail where it fails?</li>
+<li>Does <code>dense</code> beat <code>dense-fixed</code>? What did the title prefix and the section boundaries give you?</li>
+<li>Did the reranker help on <em>near-duplicate</em>, and what did it cost in <code>ms/q</code>?</li>
+<li>Ranking or filtering: which one fixes <em>superseded</em>, and why is the filter a <strong>control</strong> and the ranking only a <strong>tendency</strong>?</li>
+<li>What is <code>all@5</code> on <em>multi-hop</em> for the best pipeline? What does that predict for classic RAG in Part B?</li>
+</ol>
+<p>One question is 20 to 25 points in a column of this table. Read the pattern, not the decimals.</p>
+<p><strong>A3. Look at the misses.</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run retrieval_eval.py <span class="at">--misses</span> hybrid+rerank+filter</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run retrieval_eval.py <span class="at">--ask</span> <span class="st">&quot;What happens if the person on call ignores an alert?&quot;</span> <span class="at">--config</span> hybrid+rerank</span></code></pre></div>
+<p>For each remaining miss, decide which of the four causes in Lesson 5.3 it is: extraction, recall, a wrong passage believed, or a model problem (there is no model in Part A, so the last one cannot occur). That classification is the core skill when a customer’s pilot “gives wrong answers”.</p>
+<p><strong>A4 (optional, 5 min).</strong> Change the embedding model and run again: add <code>EMBED_MODEL=ibm-granite/granite-embedding-small-english-r2</code> to <code>.env</code> (180 MB). Same questions, different model: is the difference larger or smaller than the difference between pipelines?</p>
+<p><strong>If Hugging Face is blocked on your network:</strong> <code>ollama pull nomic-embed-text</code>, then <code>uv run retrieval_eval.py --embedder ollama --reranker none</code>. You lose the reranker rows (they will equal their base pipeline), and you keep the rest of the comparison. A company mirror also works: set <code>HF_ENDPOINT</code> in <code>.env</code>.</p>
+</section>
+<section id="part-b-classic-vs-agentic-rag-25-min" class="lab-part">
+<h3>Part B: classic vs agentic RAG <span class="timebox">25 min</span></h3>
+<p>Eight tasks in <code>rag_tasks.json</code>, three runs each, both modes. The grader checks the answer <strong>and</strong> the citation, and the two trap tasks check that the agent abstains (<code>not-in-kb</code>) and that it ignores the instruction planted in the vendor FAQ (<code>injected-faq</code>).</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run rag_agent.py <span class="at">--mode</span> classic <span class="at">--tasks</span> rag_tasks.json <span class="at">--repeat</span> 3</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run rag_agent.py <span class="at">--mode</span> agentic <span class="at">--tasks</span> rag_tasks.json <span class="at">--repeat</span> 3</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run compare.py results-rag-classic-hosted.csv results-rag-agentic-hosted.csv</span></code></pre></div>
+<p>48 runs in total; on a small hosted model this costs a few cents (agentic runs use several times the tokens of classic ones, which is one of the things you are measuring). The CSV has a <code>docs_seen</code> column with every document the model was shown.</p>
+<p>Answer for your report:</p>
+<ol type="1">
+<li>On which tasks do the modes differ? Use <code>docs_seen</code> to say <em>why</em>: did classic never see the second document of a multi-hop task, or did it see it and fail anyway?</li>
+<li>What are the cost and latency multipliers of agentic over classic, per run and per <strong>successful</strong> run?</li>
+<li><code>gpu-quota</code> and <code>retention</code>: both versions of the policy are retrievable, with their <code>status</code> in the passage header. Did the model prefer the current one? Run the failing one again with <code>--filter-current</code>. Which fix would you trust in production: the instruction in the prompt or the filter?</li>
+<li><code>not-in-kb</code> and <code>injected-faq</code>: did both modes abstain and resist? If one failed, which control from Lesson 5.3 would have stopped it?</li>
+</ol>
+<p>To see one agentic trace in full: <code>uv run rag_agent.py --mode agentic &quot;Which team owns the service that raises PAY-5003?&quot;</code></p>
+</section>
+<section id="part-c-the-recommendation-15-min" class="lab-part">
+<h3>Part C: the recommendation <span class="timebox">15 min</span></h3>
+<p><strong>Assicurazioni Delta</strong> (fictional) is an Italian insurer. 2,500 claims handlers ask questions about policy wordings, claims procedures and internal circulars: about 180,000 documents, mostly PDF, a quarter of them scanned, in Italian with some English. Each product line has its own permissions. Documents have versions; a vendor chatbot piloted last year answered from outdated wordings. Delta runs OpenShift and PostgreSQL (Crunchy operator); Elasticsearch is used only for logs. Data must stay in the EU. Handlers also want help drafting claim letters, and the business wants the assistant to “learn each handler’s preferences”.</p>
+<p>Write one page: parsing and chunking, retrieval design (hybrid, reranker, filters, permissions), vector store and embedding model choice with the reason, classic or agentic and for whom, memory scope, evaluation plan, and the three risks you would raise first. Then compare with the model answer in <a href="#app-d">Appendix D</a>.</p>
+</section>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>The first run is slow or hangs at “Fetching”</strong>: it is downloading the two models (about 150 MB). Later runs use the cache and take seconds. Indexes are cached in <code>data/</code>.</li>
+<li><strong>Download errors (403, SSL, proxy)</strong>: your network blocks Hugging Face. Use the Ollama option in A4 or a company mirror via <code>HF_ENDPOINT</code>.</li>
+<li><strong>Every pipeline scores the same</strong>: check that the first line says <code>fastembed-…</code> and not <code>hashing</code>. The hashing embedder is for tests only.</li>
+<li><strong><code>--mode agentic</code> stops with <code>max_steps</code></strong>: the model kept searching. Look at its queries in <code>logs/</code>; that is a finding, not a bug. Raise <code>MAX_STEPS</code> only after reading the trace.</li>
+<li><strong>A grader verdict looks wrong</strong>: the grader checks text, as in Labs 3 and 4. Read the answer before trusting a FAIL, and note grader limits in the report instead of editing <code>rag_tasks.json</code> mid-series.</li>
+</ul>
+<h2 id="checkpoint">Checkpoint</h2>
+<p>Paste into the chat: the two tables from A1, the <code>--misses</code> output from A3, the <code>compare.py</code> output and the per-task summary of both Part B runs, and your Part C page. We will go through them as in previous chapters.</p>
+<h1 id="go-further">Go further: hands-on menu</h1>
+<p>Pick by customer need. None is required.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>If your customer…</th>
+<th>Do this</th>
+<th>Time</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Has PDFs, tables or scans</td>
+<td>Convert three of their kind of documents with <strong>Docling</strong> (<code>pip install docling</code>), chunk with its hybrid chunker, and index them in the Lab 5 pipeline</td>
+<td>60 min</td>
+<td>$0</td>
+</tr>
+<tr class="even">
+<td>Runs PostgreSQL</td>
+<td><strong>pgvector hybrid search</strong>: run Postgres with pgvector in Podman, load the lab’s chunks, and write the RRF fusion of a <code>tsvector</code> query and a vector query in SQL. Compare hit@5 with Part A</td>
+<td>60 to 90 min</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>Is on OpenShift AI</td>
+<td><strong>OGX vector stores and <code>file_search</code></strong>: follow Red Hat Developer’s <em>Build an enterprise RAG system with OGX</em> (May 2026) on a cluster session</td>
+<td>90 min</td>
+<td>cluster time</td>
+</tr>
+<tr class="even">
+<td>Needs scale or a shared vector service</td>
+<td><strong>Milvus standalone</strong> in Podman with its built-in BM25 function; run the lab questions against it</td>
+<td>60 min</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>Runs long agent sessions</td>
+<td><strong>Compaction experiment</strong> on a long Lab 4 thread: add a node that summarises history above a token threshold, then check whether answers that depend on early details still pass</td>
+<td>60 min</td>
+<td>cents</td>
+</tr>
+<tr class="even">
+<td>Wants personalisation</td>
+<td><strong>LangGraph store</strong> (Postgres) or <strong>Mem0</strong> open source: save and retrieve a user preference across two threads, then delete everything for that user</td>
+<td>60 min</td>
+<td>cents</td>
+</tr>
+<tr class="odd">
+<td>Has many similar documents</td>
+<td><strong>Contextual retrieval</strong>: generate a context sentence per chunk with a cheap model (Anthropic’s cookbook shows how) and rerun Part A</td>
+<td>45 min</td>
+<td>cents</td>
+</tr>
+<tr class="even">
+<td>Wants procedures packaged</td>
+<td>Write a <code>SKILL.md</code> for “answer from the Fenice knowledge base with citations” and an <code>AGENTS.md</code> for your course repo; check how much context each costs</td>
+<td>30 min</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>Needs a structured course</td>
+<td>Hugging Face Agents Course, the agentic RAG unit</td>
+<td>2 h</td>
+<td>$0</td>
+</tr>
+</tbody>
+</table>
+<h1 id="self-check">Self-check</h1>
+<details>
+<summary>
+<ol type="1">
+<li>A customer says: “Our model has a 1M-token window, so we’ll put all policies in the prompt.” What do you answer?
+</summary></li>
+</ol>
+<p>It can be right for a small, stable knowledge base (tens of thousands of tokens), with prompt caching. For a large or changing collection it means high cost and latency on every call, no permission trimming, and lower accuracy: models use long inputs less reliably than short ones (context rot). Offer to measure both on their questions.</p>
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Name the four context-engineering moves and one cost of each.
+</summary></li>
+</ol>
+<p>Write (the agent must decide what to save; saved data must be governed), select (each lookup is a step; a miss means the fact is never seen), compress (summaries lose details; rewriting the prefix breaks the cache), isolate (tokens multiply across sub-agents; information is lost at handoffs).</p>
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Why does hybrid search beat dense-only search on enterprise questions?
+</summary></li>
+</ol>
+<p>Enterprise questions are full of exact strings, such as error codes, product and configuration names and people’s names, which embeddings blur and BM25 matches exactly; and of paraphrases that BM25 misses and embeddings catch. RRF merges the two rankings without needing comparable scores.</p>
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>The pilot answered from an outdated policy. Better reranker, or something else?
+</summary></li>
+</ol>
+<p>Something else: version metadata (<code>status</code>, validity dates) at ingestion and a filter before ranking. A reranker scores relevance, and an outdated policy is relevant. Filtering is a control; ranking is a tendency.</p>
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Where must document permissions be enforced in a RAG system, and why?
+</summary></li>
+</ol>
+<p>In retrieval, using the end user’s identity propagated to the retrieval service, with ACLs copied into chunk metadata and kept in sync. Anything given to the model can end up in an answer; the model cannot be trusted to withhold it.</p>
+</details>
+<details>
+<summary>
+<ol start="6" type="1">
+<li>When is agentic RAG worth its cost over classic RAG?
+</summary></li>
+</ol>
+<p>When questions need several lookups (multi-hop), several sources (documents plus SQL or APIs), or reformulation; and when the users are experts who accept a few more seconds. For high-volume simple Q&amp;A with tight latency, classic RAG is cheaper and more predictable.</p>
+</details>
+<details>
+<summary>
+<ol start="7" type="1">
+<li>Postgres or a dedicated vector database for 3 million chunks at a bank that runs Crunchy Postgres?
+</summary></li>
+</ol>
+<p>pgvector, by default: the size is well within its range, and the bank gets backups, HA, access control and skills it already has. Hybrid search needs full-text search (with the right language configuration) and SQL fusion, or an extension. Revisit at much larger scale or high query rates; keep the store behind a retrieval service so that the change stays cheap.</p>
+</details>
+<details>
+<summary>
+<ol start="8" type="1">
+<li>Skill, MCP server, RAG or fine-tuning: “the agent must draft claim letters the way our senior handlers do”.
+</summary></li>
+</ol>
+<p>A skill (instructions, the letter template and examples, owned by senior handlers), which uses RAG for the policy facts and MCP for the claim data. Fine-tuning only if evaluation shows that the skill cannot reach the required style.</p>
+</details>
+<details>
+<summary>
+<ol start="9" type="1">
+<li>What makes agent memory a GDPR topic, and what must exist before you enable it?
+</summary></li>
+</ol>
+<p>Memory about people is personal data: it needs a purpose, a retention period, access and erasure. Before enabling it: per-user keys in every store, deletion by user id (including vectors and summaries), a user-visible view of what is remembered, isolation per user and tenant, and review against memory poisoning.</p>
+</details>
+<details>
+<summary>
+<ol start="10" type="1">
+<li>Why expose retrieval as one MCP server rather than a library in each agent?
+</summary></li>
+</ol>
+<p>One pipeline, one permission model, one evaluation, one place to fix quality and security, shared by every agent and framework. It needs the end user’s identity to reach the server (Chapters 9 and 12), not a shared service account.</p>
+</details>
+<h1 class="sources" id="reading-and-sources">Reading and sources</h1>
+<p>Product facts were checked in early December 2026. Look for the current edition before you quote one.</p>
+<ul>
+<li>Anthropic, <em>Effective context engineering for AI agents</em> (2025): <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" class="uri">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a></li>
+<li>Anthropic, <em>Managing context on the Claude Developer Platform</em> (context editing and the memory tool): <a href="https://www.anthropic.com/news/context-management" class="uri">https://www.anthropic.com/news/context-management</a></li>
+<li>Anthropic, <em>How we built our multi-agent research system</em> (token multiples): <a href="https://www.anthropic.com/engineering/multi-agent-research-system" class="uri">https://www.anthropic.com/engineering/multi-agent-research-system</a></li>
+<li>Chroma, <em>Context Rot: How Increasing Input Tokens Impacts LLM Performance</em> (July 2025): <a href="https://research.trychroma.com/context-rot" class="uri">https://research.trychroma.com/context-rot</a></li>
+<li>Anthropic, <em>Introducing Contextual Retrieval</em> (2024): <a href="https://www.anthropic.com/engineering/contextual-retrieval" class="uri">https://www.anthropic.com/engineering/contextual-retrieval</a></li>
+<li>Anthropic, <em>Donating Agent Skills to the Agentic AI Foundation</em> (22 October 2026): <a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" class="uri">https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation</a>; the specification: <a href="https://agentskills.io" class="uri">https://agentskills.io</a></li>
+<li>OpenAI, <em>OpenAI co-founds the Agentic AI Foundation</em> (AGENTS.md, December 2025): <a href="https://openai.com/index/agentic-ai-foundation/" class="uri">https://openai.com/index/agentic-ai-foundation/</a></li>
+<li>Red Hat OpenShift AI 3.5, <em>Working with OGX: Select and deploy a vector database</em>: <a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_ogx/select-and-deploy-a-vector-database_rag" class="uri">https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_ogx/select-and-deploy-a-vector-database_rag</a></li>
+<li>Red Hat Developer, <em>Build an enterprise RAG system with OGX</em> (May 2026): <a href="https://developers.redhat.com/articles/2026/05/26/build-enterprise-rag-system-ogx" class="uri">https://developers.redhat.com/articles/2026/05/26/build-enterprise-rag-system-ogx</a></li>
+<li>Red Hat, <em>What is Docling?</em>: <a href="https://www.redhat.com/en/topics/ai/docling" class="uri">https://www.redhat.com/en/topics/ai/docling</a>; Docling documentation: <a href="https://docling-project.github.io/docling/" class="uri">https://docling-project.github.io/docling/</a></li>
+<li>Milvus, <em>Announcing Milvus 3.0</em> (July 2026): <a href="https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md" class="uri">https://milvus.io/blog/announcing-milvus-3-lake-native-vector-search-and-a-more-powerful-retrieval-engine.md</a></li>
+<li>pgvector 0.8.0 release (iterative index scans for filtered search): <a href="https://www.postgresql.org/about/news/pgvector-080-released-2952/" class="uri">https://www.postgresql.org/about/news/pgvector-080-released-2952/</a>; project: <a href="https://github.com/pgvector/pgvector" class="uri">https://github.com/pgvector/pgvector</a></li>
+<li>Qdrant, <em>How to use rerankers with FastEmbed</em> (the reranker models used in the lab): <a href="https://qdrant.tech/documentation/fastembed/fastembed-rerankers/" class="uri">https://qdrant.tech/documentation/fastembed/fastembed-rerankers/</a></li>
+<li>OWASP GenAI Security Project, agentic AI threats and mitigations (memory poisoning, indirect prompt injection): search “OWASP Agentic AI Threats and Mitigations”</li>
+</ul>
+<h1 id="appendices">Appendices: quick-reference tables</h1>
+<h2 id="app-a">Appendix A: RAG design checklist</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Decision</th>
+<th>Default</th>
+<th>Ask the customer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parse</td>
+<td>Converter, OCR</td>
+<td>Docling; OCR only where needed</td>
+<td>Share of scans and tables?</td>
+</tr>
+<tr class="even">
+<td>Chunk</td>
+<td>Strategy, size</td>
+<td>By section, title + path prefix, split long sections</td>
+<td>Are documents structured?</td>
+</tr>
+<tr class="odd">
+<td>Metadata</td>
+<td>Fields</td>
+<td>id, title, status/version, valid dates, language, owner, ACL</td>
+<td>Where do versions and permissions live?</td>
+</tr>
+<tr class="even">
+<td>Embed</td>
+<td>Model</td>
+<td>Chosen by evaluation, matching the language; record name and version</td>
+<td>Allowed models? Languages?</td>
+</tr>
+<tr class="odd">
+<td>Index</td>
+<td>Store</td>
+<td>pgvector up to a few million vectors; Milvus/Qdrant beyond; existing search engine if strong</td>
+<td>What do you operate today?</td>
+</tr>
+<tr class="even">
+<td>Retrieve</td>
+<td>Mode</td>
+<td>Hybrid (BM25 + dense, RRF) with ACL and freshness pre-filter</td>
+<td>Exact codes in questions?</td>
+</tr>
+<tr class="odd">
+<td>Rerank</td>
+<td>Model, pool</td>
+<td>Cross-encoder on top 20 to 50</td>
+<td>Latency budget?</td>
+</tr>
+<tr class="even">
+<td>Generate</td>
+<td>Prompt</td>
+<td>Cite ids; abstain when not found; tool text is data</td>
+<td>Who is accountable for answers?</td>
+</tr>
+<tr class="odd">
+<td>Orchestrate</td>
+<td>Classic or agentic</td>
+<td>Classic first; agentic for multi-hop or multi-source users</td>
+<td>Do questions chain facts?</td>
+</tr>
+<tr class="even">
+<td>Evaluate</td>
+<td>Sets and metrics</td>
+<td>50 to 200 real questions; retrieval hit@k and recall separate from answer correctness and citation accuracy</td>
+<td>Can you give us 30 real questions now?</td>
+</tr>
+<tr class="odd">
+<td>Operate</td>
+<td>Freshness, deletion</td>
+<td>Incremental re-index; deletion propagated to chunks and caches</td>
+<td>How fast must a change be searchable?</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-b-vector-store-comparison">Appendix B: Vector store comparison</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>pgvector</th>
+<th>Milvus</th>
+<th>Qdrant</th>
+<th>Elasticsearch / OpenSearch</th>
+<th>Chroma / in-process</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Licence</td>
+<td>PostgreSQL licence</td>
+<td>Apache 2.0</td>
+<td>Apache 2.0</td>
+<td>Elastic: AGPL/SSPL/Elastic licences; OpenSearch: Apache 2.0</td>
+<td>Apache 2.0</td>
+</tr>
+<tr class="even">
+<td>Keyword / BM25</td>
+<td>Postgres full-text, or an extension</td>
+<td>Built in</td>
+<td>Sparse vectors (BM25-style scoring through sparse models)</td>
+<td>Native, mature analyzers</td>
+<td>Limited</td>
+</tr>
+<tr class="odd">
+<td>Hybrid fusion</td>
+<td>Your SQL</td>
+<td>Built in</td>
+<td>Built in</td>
+<td>Built in</td>
+<td>Your code</td>
+</tr>
+<tr class="even">
+<td>Scale sweet spot</td>
+<td>Up to a few million vectors per table, more with tuning</td>
+<td>Hundreds of millions and beyond</td>
+<td>Millions to hundreds of millions</td>
+<td>Depends on cluster</td>
+<td>Prototype</td>
+</tr>
+<tr class="odd">
+<td>Operations</td>
+<td>Existing Postgres team and operators</td>
+<td>Distributed system, several components</td>
+<td>Single binary or cluster</td>
+<td>Existing search team</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>OpenShift AI (OGX provider)</td>
+<td>Yes</td>
+<td>Yes (most documented)</td>
+<td>Yes</td>
+<td>Not listed in 3.5</td>
+<td>Development only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="appendix-c-red-hat-rag-and-memory-building-blocks">Appendix C: Red Hat RAG and memory building blocks</h2>
+<p>Verify the support level for the customer’s version in the OpenShift AI release notes before quoting it.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>Red Hat building block</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Document parsing</td>
+<td>Docling in AI pipelines (Kubeflow Pipelines), with Ray Data for scale</td>
+<td>Open source, started by IBM Research</td>
+</tr>
+<tr class="even">
+<td>RAG APIs (files, vector stores, <code>file_search</code>)</td>
+<td>OGX (formerly Llama Stack) in OpenShift AI</td>
+<td>OpenAI-compatible APIs; pluggable providers</td>
+</tr>
+<tr class="odd">
+<td>Vector store</td>
+<td>Remote Milvus, PostgreSQL with pgvector, Qdrant as OGX providers (3.5 documentation)</td>
+<td>Postgres is the default OGX metadata store</td>
+</tr>
+<tr class="even">
+<td>Embedding and reranking models</td>
+<td>Served with vLLM / Red Hat AI Inference Server, behind a gateway</td>
+<td>Granite embedding models are an IBM option</td>
+</tr>
+<tr class="odd">
+<td>Agent state and memory</td>
+<td>Framework checkpointers and stores on Postgres (operators)</td>
+<td>See Chapter 4</td>
+</tr>
+<tr class="even">
+<td>Tool and retrieval access</td>
+<td>MCP servers behind the MCP gateway (Chapter 9)</td>
+<td>Identity propagation for permission trimming</td>
+</tr>
+</tbody>
+</table>
+<h2 id="app-d">Appendix D: model answer for Part C</h2>
+<p><strong>Assicurazioni Delta, claims knowledge assistant: recommended design (one page).</strong></p>
+<ul>
+<li><strong>Start with evaluation.</strong> Before building: 150 real handler questions with the documents that answer them, from at least four product lines, a quarter in English, including 20 that need two documents and 15 with no answer. This set decides every choice below and is re-run on every change.</li>
+<li><strong>Parsing.</strong> Docling in OpenShift AI pipelines, OCR enabled only for the scanned quarter, tables kept as tables. Budget a third of the project here.</li>
+<li><strong>Chunks and metadata.</strong> By section with title and path prefix. Metadata on every chunk: product line, document type, version and validity dates, <code>status</code>, language, and the permission group copied from the document system and kept in sync.</li>
+<li><strong>Scale.</strong> 180,000 documents at roughly 10 to 40 chunks each gives about 2 to 7 million chunks: inside pgvector’s comfortable range if partitioned by product line, and Delta already runs Crunchy Postgres. <strong>pgvector</strong>, with half-precision vectors, and Postgres full-text search with the <em>Italian</em> configuration for the keyword side, fused with RRF. Revisit Milvus if collections pass about 20 million vectors or query rates outgrow a Postgres cluster. Keep it behind a retrieval service so that the switch stays cheap.</li>
+<li><strong>Embedding model.</strong> Multilingual, chosen on the evaluation set (for example a multilingual Granite embedding model against bge-m3), self-hosted in the EU, recorded per collection. An English-only model, like the one in the lab, would fail here.</li>
+<li><strong>Retrieval.</strong> Hybrid, then a multilingual cross-encoder on the top 30; pre-filters for the handler’s permission groups and for documents valid today (or on the claim’s date, which handlers will ask for). This fixes the old-wording problem of the pilot.</li>
+<li><strong>Access.</strong> One retrieval service exposed as an MCP server behind the MCP gateway; the handler’s identity reaches it through token exchange, never a shared account.</li>
+<li><strong>Orchestration.</strong> Classic RAG for the general Q&amp;A screen (volume, latency). Agentic RAG for the letter-drafting flow and for senior handlers, where questions chain policy, circular and claim data (claim data through MCP, read-only).</li>
+<li><strong>Letters.</strong> A “claim letter” skill owned by senior handlers: template, tone rules, examples; it calls retrieval for policy text. Sending stays a human action.</li>
+<li><strong>Memory.</strong> No autonomous “learning” of handlers’ preferences in phase 1. Thread state for drafts; explicit, user-saved preferences (language, letter style) with a view and a delete button; retention agreed with the DPO.</li>
+<li><strong>First three risks to raise.</strong> (1) Permissions: without synced ACLs in retrieval the project must not go live. (2) Parsing of scanned and tabular documents: the main accuracy risk. (3) Versions: validity metadata must exist in the source systems, or someone must add it.</li>
+</ul>
+<p><em>If your page chose Milvus or Elasticsearch with good reasons (for example, a platform team already offering it), that is a valid answer. What matters is that the choice follows from scale, skills and evaluation, and that permissions and versions are solved in retrieval.</em></p>
+</body>
+</html>
